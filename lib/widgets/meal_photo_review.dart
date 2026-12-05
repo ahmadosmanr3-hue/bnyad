@@ -68,10 +68,10 @@ class _MealPhotoReviewState extends State<_MealPhotoReview> {
       try {
         final photo = await widget.picker.pickImage(
           source: widget.source,
-          maxWidth: 800,
-          maxHeight: 1200,
+          maxWidth: 1280,
+          maxHeight: 1280,
           requestFullMetadata: false,
-          imageQuality: 70,
+          imageQuality: 78,
         );
         if (photo != null) {
           final bytes = await photo.readAsBytes();
@@ -97,6 +97,7 @@ class _MealPhotoReviewState extends State<_MealPhotoReview> {
       child: SizedBox(
         height: MediaQuery.sizeOf(sheetContext).height * .85,
         child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: EdgeInsets.fromLTRB(
             20,
             20,
@@ -115,9 +116,13 @@ class _MealPhotoReviewState extends State<_MealPhotoReview> {
                 style: Theme.of(sheetContext).textTheme.titleLarge,
               ),
               const SizedBox(height: 12),
-              Text(tr('Use an upright, focused top view in even light. The optional side view must show the same meal and container, not another portion.',
-                'استخدم صورة علوية واضحة ومعتدلة بإضاءة متوازنة. يجب أن تُظهر الصورة الجانبية الوجبة والوعاء نفسيهما، لا حصة أخرى.',
-                'وێنەیەکی ڕوون و ڕاست لە سەرەوە بە ڕووناکیی هاوسەنگ بگرە. وێنەی تەنیشت دەبێت هەمان ژەم و دەفر نیشان بدات، نەک پشکێکی تر.')),
+              Text(
+                tr(
+                  'Use an upright, focused top view in even light. The optional side view must show the same meal and container, not another portion.',
+                  'استخدم صورة علوية واضحة ومعتدلة بإضاءة متوازنة. يجب أن تُظهر الصورة الجانبية الوجبة والوعاء نفسيهما، لا حصة أخرى.',
+                  'وێنەیەکی ڕوون و ڕاست لە سەرەوە بە ڕووناکیی هاوسەنگ بگرە. وێنەی تەنیشت دەبێت هەمان ژەم و دەفر نیشان بدات، نەک پشکێکی تر.',
+                ),
+              ),
               const SizedBox(height: 12),
               Image.memory(
                 top,
@@ -258,6 +263,7 @@ class _MealPhotoReviewState extends State<_MealPhotoReview> {
                           }
                           values[entry.key] = value;
                         }
+                        FocusScope.of(sheetContext).unfocus();
                         Navigator.pop(sheetContext, (top, side, values));
                       },
                 child: Text(

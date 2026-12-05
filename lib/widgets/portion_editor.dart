@@ -126,6 +126,7 @@ class _PortionEditorState extends State<PortionEditor> {
         controller: controller,
         textDirection: TextDirection.ltr,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        textInputAction: TextInputAction.done,
         onChanged: (_) => update(),
         decoration: InputDecoration(
           labelText: label,

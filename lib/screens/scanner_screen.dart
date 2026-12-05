@@ -97,10 +97,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
     try {
       final XFile? image = await _picker.pickImage(
         source: source,
-        maxWidth: 800,
-        maxHeight: 1600,
+        maxWidth: 1280,
+        maxHeight: 1280,
         requestFullMetadata: false,
-        imageQuality: 80,
+        imageQuality: 78,
       );
       if (image == null || !mounted) return;
 

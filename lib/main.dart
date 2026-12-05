@@ -1,3 +1,4 @@
+import 'package:nutrify/widgets/ios_keyboard_controls.dart';
 import 'screens/premium_gifts_screen.dart';
 import 'dart:async';
 import 'package:nutrify/l10n/framework_localizations.dart';
@@ -173,7 +174,7 @@ class _BnyadAppState extends State<BnyadApp> with WidgetsBindingObserver {
           ),
           child: Directionality(
             textDirection: state.isRTL ? TextDirection.rtl : TextDirection.ltr,
-            child: child!,
+            child: IosKeyboardControls(child: child!),
           ),
         );
       },

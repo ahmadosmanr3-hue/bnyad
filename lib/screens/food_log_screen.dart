@@ -658,35 +658,40 @@ class _FoodSearchSheetState extends State<_FoodSearchSheet> {
       filtered.sort((a, b) => score(a).compareTo(score(b)));
     }
 
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.85,
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
-      ),
-      child: Column(
-        children: [
-          const SizedBox(height: 12),
-          Container(
-            width: 48,
-            height: 5,
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
-              borderRadius: BorderRadius.circular(4),
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: Container(
+        height: MediaQuery.of(context).size.height * 0.85,
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF0F172A) : Colors.white,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
+        ),
+        child: Column(
+          children: [
+            const SizedBox(height: 12),
+            Container(
+              width: 48,
+              height: 5,
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF1E293B)
+                    : const Color(0xFFE2E8F0),
+                borderRadius: BorderRadius.circular(4),
+              ),
             ),
-          ),
-          const SizedBox(height: 20),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: _selected != null
-                  ? _buildDetail(t, isDark, state)
-                  : (_prepGroup != null
-                        ? _buildPrepPicker(t, isDark)
-                        : _buildSearch(t, isDark, filtered)),
+            const SizedBox(height: 20),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: _selected != null
+                    ? _buildDetail(t, isDark, state)
+                    : (_prepGroup != null
+                          ? _buildPrepPicker(t, isDark)
+                          : _buildSearch(t, isDark, filtered)),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1202,287 +1207,305 @@ class _FoodSearchSheetState extends State<_FoodSearchSheet> {
 
     return Material(
       color: Colors.transparent,
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                IconButton(
-                  icon: Icon(
-                    state.isRTL ? Icons.chevron_right : Icons.chevron_left,
-                    color: isDark
-                        ? const Color(0xFF94A3B8)
-                        : const Color(0xFF64748B),
-                  ),
-                  onPressed: () {
-                    if (_detailFromPrepStep && _prepGroup != null) {
-                      setState(() => _selected = null);
-                    } else {
-                      setState(() {
-                        _selected = null;
-                        _prepGroup = null;
-                        _rootPrepGroup = null;
-                        _detailFromPrepStep = false;
-                      });
-                    }
-                  },
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      if (widget.mealId != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: Text(
-                            t.mealSlotLabel(widget.mealId!),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.indigo.withValues(alpha: 0.9),
+                      IconButton(
+                        icon: Icon(
+                          state.isRTL
+                              ? Icons.chevron_right
+                              : Icons.chevron_left,
+                          color: isDark
+                              ? const Color(0xFF94A3B8)
+                              : const Color(0xFF64748B),
+                        ),
+                        onPressed: () {
+                          FocusScope.of(context).unfocus();
+                          if (_detailFromPrepStep && _prepGroup != null) {
+                            setState(() => _selected = null);
+                          } else {
+                            setState(() {
+                              _selected = null;
+                              _prepGroup = null;
+                              _rootPrepGroup = null;
+                              _detailFromPrepStep = false;
+                            });
+                          }
+                        },
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (widget.mealId != null)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: Text(
+                                  t.mealSlotLabel(widget.mealId!),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppTheme.indigo.withValues(
+                                      alpha: 0.9,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            Text(
+                              _rootPrepGroup?.titleForLang(state.lang) ??
+                                  food.getLocalizedName(state.lang),
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: isDark
+                                    ? Colors.white
+                                    : const Color(0xFF1E293B),
+                              ),
+                            ),
+                            if (_rootPrepGroup != null || _prepGroup != null)
+                              Text(
+                                food.getLocalizedName(state.lang),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: isDark
+                                      ? const Color(0xFF64748B)
+                                      : const Color(0xFF94A3B8),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      FoodFavoriteButton(
+                        food: food,
+                        template: FavoriteTemplate(
+                          id: food.canonicalKey,
+                          foodId: food.canonicalKey,
+                          name:
+                              food.getLocalizedName(state.lang) +
+                              meatBoneSuffixForLang(
+                                state.lang,
+                                withBones: _withBones,
+                              ),
+                          amount: totalGrams,
+                          amountUnit: food.nutritionUnit,
+                          calories: food.calories * ratio,
+                          protein: food.protein * ratio,
+                          carbs: food.carbs * ratio,
+                          fat: food.fat * ratio,
+                          micros: scaleMicrosFromFood(
+                            food,
+                            totalGrams,
+                            boneMult: meatLogMacroMultiplier(
+                              food,
+                              withBones: _withBones,
                             ),
                           ),
                         ),
-                      Text(
-                        _rootPrepGroup?.titleForLang(state.lang) ??
-                            food.getLocalizedName(state.lang),
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? Colors.white
-                              : const Color(0xFF1E293B),
-                        ),
                       ),
-                      if (_rootPrepGroup != null || _prepGroup != null)
-                        Text(
-                          food.getLocalizedName(state.lang),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isDark
-                                ? const Color(0xFF64748B)
-                                : const Color(0xFF94A3B8),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (food.source.isNotEmpty)
+                    ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      visualDensity: VisualDensity.compact,
+                      title: Text(
+                        food.source['type'] == 'usda'
+                            ? 'USDA · ${foodText(state.lang, 'generic reference', 'مرجع عام', 'سەرچاوەی گشتی')}'
+                            : foodText(
+                                state.lang,
+                                'Estimated nutrition',
+                                'قيم غذائية تقديرية',
+                                'بەهای خۆراکیی خەمڵێنراو',
+                              ),
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Text(
+                            food.source['type'] == 'usda'
+                                ? '${foodText(state.lang, 'USDA FoodData Central, SR Legacy. Not a brand-specific value.', 'بيانات USDA العامة، وليست خاصة بعلامة تجارية.', 'داتای گشتیی USDA؛ تایبەت بە براندێک نییە.')}\n${food.source['fdcId']} · ${food.source['description']}'
+                                : foodText(
+                                    state.lang,
+                                    'Estimate: recipe, restaurant and serving size affect nutrition. Adjust your portion.',
+                                    'تقدير: تختلف التغذية حسب الوصفة والمطعم وحجم الحصة. عدّل كميتك.',
+                                    'خەمڵاندن: ڕێچکە، چێشتخانە و قەبارەی پشک بەهاکان دەگۆڕن. بڕەکەت ڕێک بخە.',
+                                  ),
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                  PortionEditor(
+                    key: ValueKey('portion-editor-${food.canonicalKey}'),
+                    food: food,
+                    lang: state.lang,
+                    amount: totalGrams,
+                    onChanged: (value) => setState(() {
+                      _portionValid = value != null;
+                      _amountMode = FoodServingMode.grams;
+                      if (value != null) _amount = value;
+                    }),
+                  ),
+                  if (meatSupportsBoneChoice(food)) ...[
+                    const SizedBox(height: 14),
+                    Text(
+                      t.bonePortionLabel,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1,
+                        color: isDark
+                            ? const Color(0xFF64748B)
+                            : const Color(0xFF94A3B8),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _modeButton(
+                            t.bonelessPortion,
+                            !_withBones,
+                            () => setState(() => _withBones = false),
+                            isDark,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: _modeButton(
+                            t.withBonesPortion,
+                            _withBones,
+                            () => setState(() => _withBones = true),
+                            isDark,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      t.bonePortionHint,
+                      style: TextStyle(
+                        fontSize: 11,
+                        height: 1.35,
+                        color: isDark
+                            ? const Color(0xFF64748B)
+                            : const Color(0xFF94A3B8),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final item in [
+                        (t.calories, food.calories),
+                        (t.protein, food.protein),
+                        (t.carbs, food.carbs),
+                        (t.fat, food.fat),
+                      ])
+                        SizedBox(
+                          width: 130,
+                          child: Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(item.$1),
+                                  Text(
+                                    _portionValid
+                                        ? (item.$2 * ratio).toStringAsFixed(1)
+                                        : '—',
+                                    textDirection: TextDirection.ltr,
+                                    style: const TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                     ],
                   ),
-                ),
-                FoodFavoriteButton(
-                  food: food,
-                  template: FavoriteTemplate(
-                    id: food.canonicalKey,
-                    foodId: food.canonicalKey,
-                    name:
-                        food.getLocalizedName(state.lang) +
-                        meatBoneSuffixForLang(
-                          state.lang,
-                          withBones: _withBones,
-                        ),
-                    amount: totalGrams,
-                    amountUnit: food.nutritionUnit,
-                    calories: food.calories * ratio,
-                    protein: food.protein * ratio,
-                    carbs: food.carbs * ratio,
-                    fat: food.fat * ratio,
-                    micros: scaleMicrosFromFood(
-                      food,
-                      totalGrams,
-                      boneMult: meatLogMacroMultiplier(
-                        food,
-                        withBones: _withBones,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            if (food.source.isNotEmpty)
-              ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                visualDensity: VisualDensity.compact,
-                title: Text(
-                  food.source['type'] == 'usda'
-                      ? 'USDA · ${foodText(state.lang, 'generic reference', 'مرجع عام', 'سەرچاوەی گشتی')}'
-                      : foodText(
-                          state.lang,
-                          'Estimated nutrition',
-                          'قيم غذائية تقديرية',
-                          'بەهای خۆراکیی خەمڵێنراو',
-                        ),
-                  style: const TextStyle(fontSize: 12),
-                ),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(
-                      food.source['type'] == 'usda'
-                          ? '${foodText(state.lang, 'USDA FoodData Central, SR Legacy. Not a brand-specific value.', 'بيانات USDA العامة، وليست خاصة بعلامة تجارية.', 'داتای گشتیی USDA؛ تایبەت بە براندێک نییە.')}\n${food.source['fdcId']} · ${food.source['description']}'
-                          : foodText(
-                              state.lang,
-                              'Estimate: recipe, restaurant and serving size affect nutrition. Adjust your portion.',
-                              'تقدير: تختلف التغذية حسب الوصفة والمطعم وحجم الحصة. عدّل كميتك.',
-                              'خەمڵاندن: ڕێچکە، چێشتخانە و قەبارەی پشک بەهاکان دەگۆڕن. بڕەکەت ڕێک بخە.',
-                            ),
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  ),
+                  const SizedBox(height: 12),
                 ],
               ),
-            PortionEditor(
-              key: ValueKey('portion-editor-${food.canonicalKey}'),
-              food: food,
-              lang: state.lang,
-              amount: totalGrams,
-              onChanged: (value) => setState(() {
-                _portionValid = value != null;
-                _amountMode = FoodServingMode.grams;
-                if (value != null) _amount = value;
-              }),
             ),
-            if (meatSupportsBoneChoice(food)) ...[
-              const SizedBox(height: 14),
-              Text(
-                t.bonePortionLabel,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1,
-                  color: isDark
-                      ? const Color(0xFF64748B)
-                      : const Color(0xFF94A3B8),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: _modeButton(
-                      t.bonelessPortion,
-                      !_withBones,
-                      () => setState(() => _withBones = false),
-                      isDark,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _modeButton(
-                      t.withBonesPortion,
-                      _withBones,
-                      () => setState(() => _withBones = true),
-                      isDark,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                t.bonePortionHint,
-                style: TextStyle(
-                  fontSize: 11,
-                  height: 1.35,
-                  color: isDark
-                      ? const Color(0xFF64748B)
-                      : const Color(0xFF94A3B8),
-                ),
-              ),
-            ],
-            const SizedBox(height: 16),
-
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final item in [
-                  (t.calories, food.calories),
-                  (t.protein, food.protein),
-                  (t.carbs, food.carbs),
-                  (t.fat, food.fat),
-                ])
-                  SizedBox(
-                    width: 130,
-                    child: Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(item.$1),
-                            Text(
-                              _portionValid
-                                  ? (item.$2 * ratio).toStringAsFixed(1)
-                                  : '—',
-                              textDirection: TextDirection.ltr,
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: !_portionValid || _savingPortion
+                      ? null
+                      : () async {
+                          if (_savingPortion || !_portionValid) return;
+                          FocusScope.of(context).unfocus();
+                          setState(() => _savingPortion = true);
+                          final boneMult = meatLogMacroMultiplier(
+                            food,
+                            withBones: _withBones,
+                          );
+                          final saved = await state.addLogEntry(
+                            LogEntry(
+                              id: DateTime.now().millisecondsSinceEpoch
+                                  .toString(),
+                              foodId: food.id,
+                              catalogCalculation: true,
+                              withBones: _withBones,
+                              name:
+                                  food.getLocalizedName(state.lang) +
+                                  meatBoneSuffixForLang(
+                                    state.lang,
+                                    withBones: _withBones,
+                                  ),
+                              amount: totalGrams,
+                              amountUnit: food.nutritionUnit,
+                              calories: food.calories * ratio,
+                              protein: food.protein * ratio,
+                              carbs: food.carbs * ratio,
+                              fat: food.fat * ratio,
+                              timestamp: DateTime.now().millisecondsSinceEpoch,
+                              mealId: widget.mealId,
+                              micros: scaleMicrosFromFood(
+                                food,
+                                totalGrams,
+                                boneMult: boneMult,
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: !_portionValid || _savingPortion
-                    ? null
-                    : () async {
-                        if (_savingPortion || !_portionValid) return;
-                        setState(() => _savingPortion = true);
-                        final boneMult = meatLogMacroMultiplier(
-                          food,
-                          withBones: _withBones,
-                        );
-                        final saved = await state.addLogEntry(
-                          LogEntry(
-                            id: DateTime.now().millisecondsSinceEpoch
-                                .toString(),
-                            foodId: food.id,
-                            catalogCalculation: true,
-                            withBones: _withBones,
-                            name:
-                                food.getLocalizedName(state.lang) +
-                                meatBoneSuffixForLang(
-                                  state.lang,
-                                  withBones: _withBones,
-                                ),
-                            amount: totalGrams,
-                            amountUnit: food.nutritionUnit,
-                            calories: food.calories * ratio,
-                            protein: food.protein * ratio,
-                            carbs: food.carbs * ratio,
-                            fat: food.fat * ratio,
-                            timestamp: DateTime.now().millisecondsSinceEpoch,
-                            mealId: widget.mealId,
-                            micros: scaleMicrosFromFood(
-                              food,
-                              totalGrams,
-                              boneMult: boneMult,
-                            ),
-                          ),
-                        );
-                        if (!mounted) return;
-                        setState(() => _savingPortion = false);
-                        if (!saved) {
-                          ScaffoldMessenger.of(
-                            context,
-                          ).showSnackBar(SnackBar(content: Text(t.saveFailed)));
-                          return;
-                        }
-                        Navigator.pop(context);
-                      },
-                child: Text(t.addFood),
+                          );
+                          if (!mounted) return;
+                          setState(() => _savingPortion = false);
+                          if (!saved) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(t.saveFailed)),
+                            );
+                            return;
+                          }
+                          Navigator.pop(context);
+                        },
+                  child: Text(t.addFood),
+                ),
               ),
             ),
-            const SizedBox(height: 24),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

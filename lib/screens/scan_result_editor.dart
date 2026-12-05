@@ -93,10 +93,17 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
     int? pendingIndex,
     Map<String, dynamic>? candidate,
     bool whole = false,
+    String? observationQuery,
+    String? catalogId,
   }) async {
     FocusScope.of(context).unfocus();
-    final initial =
-        candidate?.values.whereType<String>().toList() ?? <String>[];
+    final initial = [
+      if (candidate != null)
+        for (final lang in ['en', 'ar', 'ku'])
+          if (candidate[lang] is String) candidate[lang] as String,
+      ?observationQuery,
+    ];
+    final preferred = catalogId ?? candidate?['catalogId'];
     var query = '';
     final chosen = await showModalBottomSheet<FoodItem>(
       context: context,
@@ -109,6 +116,17 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
             widget.disabled,
             query.isEmpty ? initial : [query],
           );
+          final suggested = widget.foods[preferred];
+          if (query.isEmpty &&
+              suggested != null &&
+              validScanFood(suggested) &&
+              !widget.disabled.contains(suggested.id) &&
+              !widget.disabled.contains(suggested.canonicalKey)) {
+            results.removeWhere(
+              (f) => f.canonicalKey == suggested.canonicalKey,
+            );
+            results.insert(0, suggested);
+          }
           final allowed = whole || draft.mode == 'dish'
               ? results
               : results
@@ -266,6 +284,8 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
                 ),
                 Expanded(
                   child: SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -297,7 +317,10 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
                                 amount!.isFinite &&
                                 amount! > 0 &&
                                 amount! <= 10000
-                            ? () => Navigator.pop(sheet, amount)
+                            ? () {
+                                FocusScope.of(sheet).unfocus();
+                                Navigator.pop(sheet, amount);
+                              }
                             : null,
                         child: Text(s.apply),
                       ),
@@ -347,8 +370,76 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
         ),
       );
 
+  Widget visualReview(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 12),
+        if (draft.visualSummary.isNotEmpty) Text(draft.visualSummary),
+        Text(
+          s.tr(
+            'Hidden ingredients, cooking oils and allergens cannot be verified from photos.',
+            'لا يمكن التحقق من المكونات المخفية أو زيوت الطهي أو مسببات الحساسية من الصور.',
+            'پێکهاتە شاراوەکان، ڕۆنی لێنان و هۆکارەکانی هەستیاری بە وێنە پشتڕاست ناکرێنەوە.',
+          ),
+          style: theme.textTheme.bodySmall,
+        ),
+        if (draft.visualKind == 'prepared')
+          Text(
+            s.tr(
+              'Choose a whole dish and enter its serving, or switch to ingredients you can confirm.',
+              'اختر طبقاً كاملاً وأدخل حصته، أو انتقل إلى المكونات التي يمكنك تأكيدها.',
+              'خواردنێکی تەواو هەڵبژێرە و پشکەکەی بنووسە، یان بچۆ بۆ ئەو پێکهاتانەی دەتوانیت پشتڕاستیان بکەیتەوە.',
+            ),
+          ),
+        for (final (i, observation) in draft.observations.indexed)
+          ListTile(
+            key: ValueKey('scan-observation-$i'),
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(
+              observation.supported
+                  ? Icons.visibility_outlined
+                  : Icons.help_outline,
+            ),
+            title: Text(observation.name),
+            subtitle: Text(
+              [
+                observation.supported
+                    ? s.tr(
+                        'Visible in photo',
+                        'ظاهر في الصورة',
+                        'لە وێنەدا دیارە',
+                      )
+                    : s.tr(
+                        'Uncertain identity',
+                        'النوع غير مؤكد',
+                        'جۆرەکە دڵنیا نییە',
+                      ),
+                if (observation.evidence.isNotEmpty) observation.evidence,
+              ].join(' · '),
+            ),
+            trailing: draft.mode == 'components'
+                ? IconButton(
+                    tooltip: s.add,
+                    onPressed: draft.items.length >= 15
+                        ? null
+                        : () => choose(
+                            observationQuery: observation.name,
+                            catalogId: observation.catalogId,
+                          ),
+                    icon: const Icon(Icons.add_circle_outline),
+                  )
+                : null,
+          ),
+      ],
+    );
+  }
+
   Future<void> save() async {
     if (saving || !draft.valid || !draft.confirmed) return;
+    FocusScope.of(context).unfocus();
     setState(() {
       saving = true;
       error = null;
@@ -383,332 +474,362 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
             : TextDirection.ltr,
         child: Scaffold(
           appBar: AppBar(title: Text(s.title)),
-          body: AbsorbPointer(
-            absorbing: saving,
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 840),
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  children: [
-                    if (widget.simulated)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Text(
-                          s.tr(
-                            'SIMULATED AI · test data',
-                            'ذكاء اصطناعي محاكى · بيانات اختبار',
-                            'زیرەکی دەستکردی لاساییکراوە · داتای تاقیکردنەوە',
-                          ),
-                        ),
-                      ),
-                    TextField(
-                      key: const ValueKey('scan-title'),
-                      controller: title,
-                      maxLength: 200,
-                      onChanged: (v) => change(() => draft.title = v),
-                      decoration: InputDecoration(
-                        labelText: s.mealName,
-                        border: const OutlineInputBorder(),
-                        counterText: '',
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ExpansionTile(
-                      tilePadding: EdgeInsets.zero,
-                      title: Text(
-                        s.review,
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      leading: const Icon(Icons.info_outline, size: 20),
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(
-                            '${s.estimate}\n${s.modeHint}',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final mode in ['dish', 'components'])
-                          ChoiceChip(
-                            key: ValueKey('scan-mode-$mode'),
-                            label: Text(mode == 'dish' ? s.dish : s.components),
-                            selected: draft.mode == mode,
-                            onSelected: (_) async {
-                              if (draft.mode == mode ||
-                                  !await replaceList() ||
-                                  !mounted) {
-                                return;
-                              }
-                              change(() {
-                                draft.mode = mode;
-                                draft.items.clear();
-                              });
-                            },
-                          ),
-                      ],
-                    ),
-                    if (draft.items.isEmpty && draft.candidates.isNotEmpty) ...[
-                      const SizedBox(height: 16),
-                      Text(
-                        s.possible,
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      for (var i = 0; i < draft.candidates.length; i++)
-                        Card(
-                          child: ListTile(
-                            key: ValueKey('scan-candidate-$i'),
-                            dense: true,
-                            title: Text(
-                              (draft.candidates[i][widget.lang] ??
-                                      draft.candidates[i]['en'] ??
-                                      '')
-                                  .toString(),
-                            ),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () => choose(
-                              candidate: draft.candidates[i],
-                              whole: true,
-                            ),
-                          ),
-                        ),
-                    ],
-                    if (draft.items.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Text(s.empty),
-                      ),
-                    for (var i = 0; i < draft.pending.length; i++)
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(s.pending),
-                              Text(
-                                draft.pending[i].isEmpty
-                                    ? s.choose
-                                    : draft.pending[i],
+          body: Column(
+            children: [
+              Expanded(
+                child: AbsorbPointer(
+                  absorbing: saving,
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 840),
+                      child: ListView(
+                        padding: const EdgeInsets.all(16),
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        children: [
+                          if (widget.simulated)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Text(
+                                s.tr(
+                                  'SIMULATED AI · test data',
+                                  'ذكاء اصطناعي محاكى · بيانات اختبار',
+                                  'زیرەکی دەستکردی لاساییکراوە · داتای تاقیکردنەوە',
+                                ),
                               ),
-                              Wrap(
-                                spacing: 8,
-                                children: [
-                                  TextButton(
-                                    onPressed: () => choose(pendingIndex: i),
-                                    child: Text(s.change),
-                                  ),
-                                  TextButton(
-                                    onPressed: () =>
-                                        change(() => draft.pending.removeAt(i)),
-                                    child: Text(s.remove),
-                                  ),
-                                ],
+                            ),
+                          TextField(
+                            key: const ValueKey('scan-title'),
+                            controller: title,
+                            maxLength: 200,
+                            onChanged: (v) => change(() => draft.title = v),
+                            decoration: InputDecoration(
+                              labelText: s.mealName,
+                              border: const OutlineInputBorder(),
+                              counterText: '',
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          ExpansionTile(
+                            tilePadding: EdgeInsets.zero,
+                            title: Text(
+                              s.review,
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                            leading: const Icon(Icons.info_outline, size: 20),
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: Text(
+                                  '${s.estimate}\n${s.modeHint}',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
                               ),
                             ],
                           ),
-                        ),
-                      ),
-                    for (var i = 0; i < draft.items.length; i++)
-                      Card(
-                        key: ValueKey('scan-item-$i'),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                          Wrap(
+                            spacing: 8,
                             children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      draft.items[i].food.getLocalizedName(
-                                        widget.lang,
-                                      ),
+                              for (final mode in ['dish', 'components'])
+                                ChoiceChip(
+                                  key: ValueKey('scan-mode-$mode'),
+                                  label: Text(
+                                    mode == 'dish' ? s.dish : s.components,
+                                  ),
+                                  selected: draft.mode == mode,
+                                  onSelected: (_) async {
+                                    if (draft.mode == mode ||
+                                        !await replaceList() ||
+                                        !mounted) {
+                                      return;
+                                    }
+                                    change(() {
+                                      draft.mode = mode;
+                                      draft.items.clear();
+                                    });
+                                  },
+                                ),
+                            ],
+                          ),
+                          if (draft.visualKind != null) visualReview(context),
+                          if (draft.items.isEmpty &&
+                              draft.candidates.isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            Text(
+                              s.possible,
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                            for (var i = 0; i < draft.candidates.length; i++)
+                              Card(
+                                child: ListTile(
+                                  key: ValueKey('scan-candidate-$i'),
+                                  dense: true,
+                                  title: Text(
+                                    (draft.candidates[i][widget.lang == 'ckb'
+                                                ? 'ku'
+                                                : widget.lang] ??
+                                            draft.candidates[i]['en'] ??
+                                            '')
+                                        .toString(),
+                                  ),
+                                  trailing: const Icon(Icons.chevron_right),
+                                  onTap: () => choose(
+                                    candidate: draft.candidates[i],
+                                    whole: true,
+                                  ),
+                                ),
+                              ),
+                          ],
+                          if (draft.items.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              child: Text(s.empty),
+                            ),
+                          for (var i = 0; i < draft.pending.length; i++)
+                            Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(s.pending),
+                                    Text(
+                                      draft.pending[i].isEmpty
+                                          ? s.choose
+                                          : draft.pending[i],
+                                    ),
+                                    Wrap(
+                                      spacing: 8,
+                                      children: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              choose(pendingIndex: i),
+                                          child: Text(s.change),
+                                        ),
+                                        TextButton(
+                                          onPressed: () => change(
+                                            () => draft.pending.removeAt(i),
+                                          ),
+                                          child: Text(s.remove),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          for (var i = 0; i < draft.items.length; i++)
+                            Card(
+                              key: ValueKey('scan-item-$i'),
+                              child: Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            draft.items[i].food
+                                                .getLocalizedName(widget.lang),
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleMedium,
+                                          ),
+                                        ),
+                                        IconButton(
+                                          key: ValueKey('scan-remove-$i'),
+                                          tooltip: s.remove,
+                                          onPressed: () => change(
+                                            () => draft.items.removeAt(i),
+                                          ),
+                                          icon: const Icon(Icons.close),
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      s.preview,
                                       style: Theme.of(
                                         context,
-                                      ).textTheme.titleMedium,
+                                      ).textTheme.labelSmall,
                                     ),
-                                  ),
-                                  IconButton(
-                                    key: ValueKey('scan-remove-$i'),
-                                    tooltip: s.remove,
-                                    onPressed: () =>
-                                        change(() => draft.items.removeAt(i)),
-                                    icon: const Icon(Icons.close),
-                                  ),
-                                ],
-                              ),
-                              Text(
-                                s.preview,
-                                style: Theme.of(context).textTheme.labelSmall,
-                              ),
-                              if (draft.items[i].amount != null) ...[
-                                const SizedBox(height: 8),
-                                macros(draft.items[i].totals),
-                              ] else
-                                Text(
-                                  s.portion,
-                                  style: TextStyle(color: colors.error),
+                                    if (draft.items[i].amount != null) ...[
+                                      const SizedBox(height: 8),
+                                      macros(draft.items[i].totals),
+                                    ] else
+                                      Text(
+                                        s.portion,
+                                        style: TextStyle(color: colors.error),
+                                      ),
+                                    const SizedBox(height: 8),
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 4,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      children: [
+                                        OutlinedButton.icon(
+                                          key: ValueKey('scan-portion-$i'),
+                                          onPressed: () => editPortion(i),
+                                          icon: const Icon(
+                                            Icons.straighten,
+                                            size: 18,
+                                          ),
+                                          label: numeric(
+                                            draft.items[i].amount == null
+                                                ? '— ${draft.items[i].food.nutritionUnit}'
+                                                : '${number(draft.items[i].amount!)} ${draft.items[i].food.nutritionUnit}',
+                                          ),
+                                        ),
+                                        TextButton(
+                                          key: ValueKey('scan-change-$i'),
+                                          onPressed: () => choose(index: i),
+                                          child: Text(s.change),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
                                 ),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 4,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  OutlinedButton.icon(
-                                    key: ValueKey('scan-portion-$i'),
-                                    onPressed: () => editPortion(i),
-                                    icon: const Icon(
-                                      Icons.straighten,
-                                      size: 18,
-                                    ),
-                                    label: numeric(
-                                      draft.items[i].amount == null
-                                          ? '— ${draft.items[i].food.nutritionUnit}'
-                                          : '${number(draft.items[i].amount!)} ${draft.items[i].food.nutritionUnit}',
-                                    ),
-                                  ),
-                                  TextButton(
-                                    key: ValueKey('scan-change-$i'),
-                                    onPressed: () => choose(index: i),
-                                    child: Text(s.change),
-                                  ),
-                                ],
                               ),
-                            ],
+                            ),
+                          OutlinedButton.icon(
+                            key: const ValueKey('scan-add'),
+                            onPressed: draft.items.length >= 15
+                                ? null
+                                : () => choose(whole: draft.mode == 'dish'),
+                            icon: const Icon(Icons.add),
+                            label: Text(
+                              draft.mode == 'dish' ? s.choose : s.add,
+                            ),
                           ),
-                        ),
+                          if (!draft.valid && draft.items.isNotEmpty)
+                            Text(
+                              s.invalid,
+                              style: TextStyle(color: colors.error),
+                            ),
+                          const SizedBox(height: 16),
+                        ],
                       ),
-                    OutlinedButton.icon(
-                      key: const ValueKey('scan-add'),
-                      onPressed: draft.items.length >= 15
-                          ? null
-                          : () => choose(whole: draft.mode == 'dish'),
-                      icon: const Icon(Icons.add),
-                      label: Text(draft.mode == 'dish' ? s.choose : s.add),
                     ),
-                    if (!draft.valid && draft.items.isNotEmpty)
-                      Text(s.invalid, style: TextStyle(color: colors.error)),
-                    const SizedBox(height: 16),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          bottomNavigationBar: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-              child: Center(
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 840),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (!keyboard &&
-                          draft.items.isNotEmpty &&
-                          draft.items.every((p) => p.amount != null)) ...[
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                s.total,
-                                style: Theme.of(context).textTheme.titleSmall,
-                              ),
-                            ),
-                            numeric(
-                              '${number(draft.totals['calories']!)} kcal',
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ],
-                        ),
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 4,
-                          children: [
-                            for (final nutrient in [
-                              ('protein', s.protein),
-                              ('carbs', s.carbs),
-                              ('fat', s.fat),
-                            ])
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    '${nutrient.$2}: ',
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodySmall,
-                                  ),
-                                  numeric(
-                                    '${number(draft.totals[nutrient.$1]!)} g',
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodySmall,
-                                  ),
-                                ],
-                              ),
-                          ],
-                        ),
-                      ],
-                      if (error != null)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Text(
-                            error!,
-                            key: const ValueKey('scan-save-error'),
-                            style: TextStyle(color: colors.error),
-                          ),
-                        ),
-                      if (!keyboard)
-                        CheckboxListTile(
-                          key: const ValueKey('scan-confirm'),
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(s.confirm),
-                          value: draft.confirmed,
-                          onChanged: saving || !draft.valid
-                              ? null
-                              : (v) =>
-                                    setState(() => draft.confirmed = v == true),
-                        ),
-                      FilledButton.icon(
-                        key: const ValueKey('scan-save'),
-                        onPressed: !saving && draft.valid && draft.confirmed
-                            ? save
-                            : null,
-                        icon: saving
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.check),
-                        label: Text(
-                          saving
-                              ? s.tr('Saving…', 'جارٍ الحفظ…', 'تۆمارکردن…')
-                              : s.log,
-                        ),
-                      ),
-                    ],
                   ),
                 ),
               ),
-            ),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: Center(
+                    heightFactor: 1,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 840),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!keyboard &&
+                              draft.items.isNotEmpty &&
+                              draft.items.every((p) => p.amount != null)) ...[
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    s.total,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleSmall,
+                                  ),
+                                ),
+                                numeric(
+                                  '${number(draft.totals['calories']!)} kcal',
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.titleMedium,
+                                ),
+                              ],
+                            ),
+                            Wrap(
+                              spacing: 12,
+                              runSpacing: 4,
+                              children: [
+                                for (final nutrient in [
+                                  ('protein', s.protein),
+                                  ('carbs', s.carbs),
+                                  ('fat', s.fat),
+                                ])
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        '${nutrient.$2}: ',
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall,
+                                      ),
+                                      numeric(
+                                        '${number(draft.totals[nutrient.$1]!)} g',
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall,
+                                      ),
+                                    ],
+                                  ),
+                              ],
+                            ),
+                          ],
+                          if (error != null)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Text(
+                                error!,
+                                key: const ValueKey('scan-save-error'),
+                                style: TextStyle(color: colors.error),
+                              ),
+                            ),
+                          if (!keyboard)
+                            CheckboxListTile(
+                              key: const ValueKey('scan-confirm'),
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(s.confirm),
+                              value: draft.confirmed,
+                              onChanged: saving || !draft.valid
+                                  ? null
+                                  : (v) => setState(
+                                      () => draft.confirmed = v == true,
+                                    ),
+                            ),
+                          FilledButton.icon(
+                            key: const ValueKey('scan-save'),
+                            onPressed: !saving && draft.valid && draft.confirmed
+                                ? save
+                                : null,
+                            icon: saving
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.check),
+                            label: Text(
+                              saving
+                                  ? s.tr('Saving…', 'جارٍ الحفظ…', 'تۆمارکردن…')
+                                  : s.log,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

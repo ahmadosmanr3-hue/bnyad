@@ -50,6 +50,19 @@ class ScanFoodPortion {
   };
 }
 
+class ScanObservation {
+  const ScanObservation(
+    this.name,
+    this.evidence,
+    this.supported,
+    this.catalogId,
+  );
+  final String name;
+  final String evidence;
+  final bool supported;
+  final String? catalogId;
+}
+
 class ScanMealDraft {
   ScanMealDraft({required this.title, this.mode = 'components'})
     : requestId = List.generate(
@@ -65,6 +78,9 @@ class ScanMealDraft {
   final items = <ScanFoodPortion>[];
   final pending = <String>[];
   final candidates = <Map<String, dynamic>>[];
+  final observations = <ScanObservation>[];
+  String? visualKind;
+  String visualSummary = '';
 
   factory ScanMealDraft.fromScan(
     Map<String, dynamic> scan,
@@ -80,6 +96,59 @@ class ScanMealDraft {
         lang: lang,
       ),
     );
+    final visual = scan['visual_review'];
+    if (visual is Map &&
+        ['separate', 'prepared', 'unclear'].contains(visual['kind'])) {
+      draft.visualKind = visual['kind'] as String;
+      draft.visualSummary = trilingualString(
+        scan,
+        mapKey: 'descriptions',
+        legacyKey: 'description',
+        lang: lang,
+      );
+      if (draft.visualKind == 'prepared') draft.mode = 'dish';
+      final candidates = visual['candidates'];
+      if (candidates is List) {
+        for (final row in candidates.whereType<Map>().take(3)) {
+          final labels = row['names'];
+          if (labels is Map) {
+            draft.candidates.add({
+              for (final key in ['en', 'ar', 'ku'])
+                if (labels[key] is String) key: labels[key],
+              if (row['catalogId'] is String) 'catalogId': row['catalogId'],
+            });
+          }
+        }
+      }
+      final observations = visual['observations'];
+      if (observations is List) {
+        for (final row in observations.whereType<Map>().take(8)) {
+          final name = trilingualString(
+            Map<String, dynamic>.from(row),
+            mapKey: 'names',
+            legacyKey: 'name',
+            lang: lang,
+          );
+          if (name.isEmpty) continue;
+          draft.observations.add(
+            ScanObservation(
+              name,
+              trilingualString(
+                Map<String, dynamic>.from(row),
+                mapKey: 'evidence',
+                legacyKey: 'description',
+                lang: lang,
+              ),
+              row['confidence'] == 'supported',
+              row['confidence'] == 'supported' && row['catalogId'] is String
+                  ? row['catalogId'] as String
+                  : null,
+            ),
+          );
+        }
+      }
+      return draft;
+    }
     final identification = scan['identification'];
     if (identification is Map && identification['candidates'] is List) {
       draft.candidates.addAll(

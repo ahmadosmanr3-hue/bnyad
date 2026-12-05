@@ -113,6 +113,8 @@ void main() {
       expect(body['operation'], 'food');
       expect((body['input'] as Map).keys.toSet(), {
         'recognitionVersion',
+        'visualBreakdown',
+
         'image',
       });
       expect(r.body.contains('API_KEY'), false);
