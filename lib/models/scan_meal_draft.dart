@@ -30,7 +30,9 @@ bool validScanFood(FoodItem f) =>
     [f.calories, f.protein, f.carbs, f.fat].every((n) => n.isFinite && n >= 0);
 
 class ScanFoodPortion {
-  ScanFoodPortion(this.food, this.amount);
+  ScanFoodPortion(this.food, this.amount, {this.estimate});
+  ({double amount, double low, double high, String basis, bool weighed})?
+  estimate;
   FoodItem food;
   double? amount;
   Map<String, double> get totals {
@@ -81,6 +83,135 @@ class ScanMealDraft {
   final observations = <ScanObservation>[];
   String? visualKind;
   String visualSummary = '';
+  bool partial = false;
+  String? mealType;
+
+  // Only scale a complete, solid plate. Never add mL to grams, and never
+  // distribute a measured total across unidentified food.
+  double? get plateGrams =>
+      valid &&
+          !partial &&
+          items.length > 1 &&
+          items.every((item) => !item.food.isLiquid)
+      ? items.fold<double>(0, (sum, item) => sum + item.amount!)
+      : null;
+  bool scalePlate(double target) {
+    final current = plateGrams;
+    if (current == null || !target.isFinite || target <= 0 || target > 2500) {
+      return false;
+    }
+    final next = <double>[];
+    var sum = 0.0;
+    for (final item in items) {
+      final amount = item == items.last
+          ? target - sum
+          : target * item.amount! / current;
+      if (amount < .1 || !amount.isFinite) return false;
+      next.add(amount);
+      sum += amount;
+    }
+    for (final (i, item) in items.indexed) {
+      item.amount = next[i];
+    }
+    confirmed = false;
+    return true;
+  }
+
+  // Never price a model guess directly. Only accept supported server previews
+  // that independently agree with the active local catalog and reference unit.
+  void _applyPreview(
+    Map visual,
+    Map<String, FoodItem> foods,
+    Set<String> disabled,
+    String lang,
+  ) {
+    final preview = visual['preview'];
+    if (preview is! Map || preview['mode'] != mode || visualKind == 'unclear') {
+      return;
+    }
+    final rows = preview['items'];
+    if (rows is! List ||
+        rows.isEmpty ||
+        rows.length > 8 ||
+        (mode == 'dish' && rows.length != 1)) {
+      return;
+    }
+    final choices = visual[mode == 'dish' ? 'candidates' : 'observations'];
+    if (choices is! List) return;
+    final permitted = choices
+        .take(mode == 'dish' ? 1 : 8)
+        .whereType<Map>()
+        .where((m) => m['confidence'] == 'supported')
+        .map((m) => m['catalogId'])
+        .toSet();
+    final seen = <String>{};
+    final proposed = <ScanFoodPortion>[];
+    for (final row in rows) {
+      if (row is! Map || !permitted.contains(row['id'])) return;
+      final f = foods[row['id']];
+      if (f == null ||
+          !validScanFood(f) ||
+          disabled.contains(f.id) ||
+          disabled.contains(f.canonicalKey) ||
+          !seen.add(f.canonicalKey) ||
+          f.nutritionUnit != row['unit'] ||
+          (mode == 'components' &&
+              preparedScanCategories.contains(f.categoryId))) {
+        return;
+      }
+      final max = f.isLiquid ? 5000 : 2500;
+      if (!['amount', 'low', 'high'].every((key) {
+        final n = row[key];
+        return n is num && n.isFinite && n > 0 && n <= max;
+      })) {
+        return;
+      }
+      final low = (row['low'] as num).toDouble(),
+          amount = (row['amount'] as num).toDouble(),
+          high = (row['high'] as num).toDouble();
+      final weighed = row['scale'] == 'weighed';
+      if (weighed
+          ? (low != amount || high != amount || f.isLiquid)
+          : (!['reference', 'approximate'].contains(row['scale']) ||
+                low >= amount ||
+                amount >= high)) {
+        return;
+      }
+      final item = ScanFoodPortion(
+        f,
+        amount,
+        estimate: (
+          amount: amount,
+          low: low,
+          high: high,
+          weighed: weighed,
+          basis: trilingualString(
+            Map<String, dynamic>.from(row),
+            mapKey: 'basis',
+            legacyKey: 'reason',
+            lang: lang,
+          ),
+        ),
+      );
+      final nutrition = row['nutrition'];
+      if (nutrition is! Map ||
+          !item.totals.entries.every((e) {
+            final n = nutrition[e.key];
+            return n is num && n.isFinite && (n - e.value).abs() <= .05;
+          })) {
+        return;
+      }
+      proposed.add(item);
+    }
+    items.addAll(proposed);
+    if (!valid) {
+      items.clear();
+      return;
+    }
+    partial =
+        preview['partial'] == true ||
+        (mode == 'components' && choices.length > items.length);
+  }
 
   factory ScanMealDraft.fromScan(
     Map<String, dynamic> scan,
@@ -147,6 +278,7 @@ class ScanMealDraft {
           );
         }
       }
+      draft._applyPreview(visual, foods, disabled, lang);
       return draft;
     }
     final identification = scan['identification'];
@@ -231,6 +363,7 @@ class ScanMealDraft {
   Map<String, dynamic> toRequest(int revision, String lang) {
     if (!valid || !confirmed) throw const FormatException('Review required');
     return {
+      if (mealType != null) 'meal_type': mealType,
       'requestId': requestId,
       'revision': revision,
       'mode': mode,
@@ -254,6 +387,16 @@ const _regionalSearchGroups = [
   ['shawarma', 'شاورما', 'شەوەرمە', 'شاورمە'],
   ['kebab', 'کەباب', 'كباب'],
   ['tikka', 'تکە', 'تكة', 'تیکە'],
+  [
+    'chicken fingers',
+    'chicken strips',
+    'chicken tenders',
+    'أصابع دجاج',
+    'ستربس دجاج',
+    'پەنجە مریشک',
+    'ستریپسی مریشک',
+  ],
+  ['kentucky', 'kfc', 'kentaki', 'كنتاكي', 'کەنتاکی', 'کێنتاکی'],
   ['stew', 'shla', 'شڵە', 'مرق', 'يخنة'],
   ['soup', 'شۆربا', 'شوربة'],
 ];

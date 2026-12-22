@@ -11,6 +11,10 @@
     <!-- Camera capture and barcode scanner. Gallery selection uses the system
          picker/GET_CONTENT grant; broad photo-library access is unnecessary. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Still images only. CameraX also declares optional video permissions. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" tools:replace="android:required" />
     <!-- Barcode scanner (mobile_scanner) -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />

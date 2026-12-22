@@ -54471,6 +54471,1361 @@
         "description": "Cream, sour, cultured; USDA SR Legacy, per 100g. Not a certified equivalent of a local recipe.",
         "url": "https://fdc.nal.usda.gov/food-details/171257/nutrients"
       }
+    },
+    {
+      "id": "usda_sr_169837",
+      "canonicalId": "usda_sr_169837",
+      "names": {
+        "en": "Restaurant chicken fingers, kids’ portion",
+        "ar": "أصابع دجاج، حصة أطفال",
+        "ku": "پەنجە مریشکی چێشتخانە، پشکی منداڵان"
+      },
+      "categoryId": "fried-chicken",
+      "category": "USDA",
+      "synonyms": [
+        "Restaurant, family style, chicken fingers, from kid's menu",
+        "Restaurant chicken fingers, kids’ portion",
+        "أصابع دجاج، حصة أطفال",
+        "پەنجە مریشکی چێشتخانە، پشکی منداڵان",
+        "chicken fingers",
+        "chicken strips",
+        "chicken tenders",
+        "أصابع دجاج",
+        "ستربس دجاج",
+        "تندر دجاج",
+        "پەنجە مریشک",
+        "ستریپسی مریشک",
+        "تەندەری مریشک"
+      ],
+      "referenceAmount": 100,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "source-0",
+          "amount": 114.0,
+          "names": {
+            "en": "1 serving (114 g)",
+            "ar": "114 غ",
+            "ku": "114 گرام"
+          },
+          "estimated": false
+        },
+        {
+          "id": "strip-1",
+          "amount": 37.0,
+          "estimated": true,
+          "names": {
+            "en": "1 × 37 g",
+            "ar": "1 × 37 غ",
+            "ku": "1 × 37 گرام"
+          }
+        },
+        {
+          "id": "strip-2",
+          "amount": 74.0,
+          "estimated": true,
+          "names": {
+            "en": "2 × 37 g",
+            "ar": "2 × 37 غ",
+            "ku": "2 × 37 گرام"
+          }
+        },
+        {
+          "id": "strip-3",
+          "amount": 111.0,
+          "estimated": true,
+          "names": {
+            "en": "3 × 37 g",
+            "ar": "3 × 37 غ",
+            "ku": "3 × 37 گرام"
+          }
+        },
+        {
+          "id": "strip-4",
+          "amount": 148.0,
+          "estimated": true,
+          "names": {
+            "en": "4 × 37 g",
+            "ar": "4 × 37 غ",
+            "ku": "4 × 37 گرام"
+          }
+        },
+        {
+          "id": "strip-6",
+          "amount": 222.0,
+          "estimated": true,
+          "names": {
+            "en": "6 × 37 g",
+            "ar": "6 × 37 غ",
+            "ku": "6 × 37 گرام"
+          }
+        }
+      ],
+      "tags": [
+        "generic",
+        "USDA"
+      ],
+      "source": {
+        "type": "usda",
+        "fdcId": 169837,
+        "url": "https://fdc.nal.usda.gov/food-details/169837/nutrients",
+        "description": "Restaurant, family style, chicken fingers, from kid's menu",
+        "license": "CC0-1.0",
+        "publicationDate": "2019-04-01"
+      },
+      "calories": 307.0,
+      "protein": 18.68,
+      "fat": 17.45,
+      "carbs": 18.77
+    },
+    {
+      "id": "usda_sr_170300",
+      "canonicalId": "usda_sr_170300",
+      "names": {
+        "en": "Fast-food coleslaw",
+        "ar": "سلطة كول سلو",
+        "ku": "زەڵاتەی کۆڵسلۆ"
+      },
+      "categoryId": "sides",
+      "category": "USDA",
+      "synonyms": [
+        "Fast foods, coleslaw",
+        "Fast-food coleslaw",
+        "سلطة كول سلو",
+        "زەڵاتەی کۆڵسلۆ"
+      ],
+      "referenceAmount": 100,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "source-0",
+          "amount": 191.0,
+          "names": {
+            "en": "1 cup (191 g)",
+            "ar": "191 غ",
+            "ku": "191 گرام"
+          },
+          "estimated": false
+        },
+        {
+          "id": "source-1",
+          "amount": 116.0,
+          "names": {
+            "en": "1 package (116 g)",
+            "ar": "116 غ",
+            "ku": "116 گرام"
+          },
+          "estimated": false
+        }
+      ],
+      "tags": [
+        "generic",
+        "USDA"
+      ],
+      "source": {
+        "type": "usda",
+        "fdcId": 170300,
+        "url": "https://fdc.nal.usda.gov/food-details/170300/nutrients",
+        "description": "Fast foods, coleslaw",
+        "license": "CC0-1.0",
+        "publicationDate": "2019-04-01"
+      },
+      "calories": 153.0,
+      "protein": 0.95,
+      "fat": 9.91,
+      "carbs": 14.89
+    },
+    {
+      "id": "usda_sr_170318",
+      "canonicalId": "usda_sr_170318",
+      "names": {
+        "en": "Crispy chicken sandwich with lettuce & mayo",
+        "ar": "ساندويش دجاج مقرمش بالخس والمايونيز",
+        "ku": "ساندویچی مریشکی کریسپی بە کاهوو و مایۆنیز"
+      },
+      "categoryId": "sandwiches",
+      "category": "USDA",
+      "synonyms": [
+        "Fast Foods, crispy chicken filet sandwich, with lettuce and mayonnaise",
+        "Crispy chicken sandwich with lettuce & mayo",
+        "ساندويش دجاج مقرمش بالخس والمايونيز",
+        "ساندویچی مریشکی کریسپی بە کاهوو و مایۆنیز"
+      ],
+      "referenceAmount": 100,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "source-0",
+          "amount": 152.0,
+          "names": {
+            "en": "1 sandwich (152 g)",
+            "ar": "152 غ",
+            "ku": "152 گرام"
+          },
+          "estimated": false
+        }
+      ],
+      "tags": [
+        "generic",
+        "USDA"
+      ],
+      "source": {
+        "type": "usda",
+        "fdcId": 170318,
+        "url": "https://fdc.nal.usda.gov/food-details/170318/nutrients",
+        "description": "Fast Foods, crispy chicken filet sandwich, with lettuce and mayonnaise",
+        "license": "CC0-1.0",
+        "publicationDate": "2019-04-01"
+      },
+      "calories": 276.0,
+      "protein": 10.94,
+      "fat": 13.59,
+      "carbs": 27.4
+    },
+    {
+      "id": "usda_sr_170718",
+      "canonicalId": "usda_sr_170718",
+      "names": {
+        "en": "Breaded fried chicken bites, boneless",
+        "ar": "قطع دجاج مقلية بالبقسماط بدون عظم",
+        "ku": "پارچە مریشکی سوخاریی بێ ئێسک"
+      },
+      "categoryId": "fried-chicken",
+      "category": "USDA",
+      "synonyms": [
+        "Fast foods, chicken, breaded and fried, boneless pieces, plain",
+        "Breaded fried chicken bites, boneless",
+        "قطع دجاج مقلية بالبقسماط بدون عظم",
+        "پارچە مریشکی سوخاریی بێ ئێسک"
+      ],
+      "referenceAmount": 100,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "source-0",
+          "amount": 96.0,
+          "names": {
+            "en": "6 pieces (96 g)",
+            "ar": "96 غ",
+            "ku": "96 گرام"
+          },
+          "estimated": false
+        },
+        {
+          "id": "source-1",
+          "amount": 64.0,
+          "names": {
+            "en": "4 pieces (64 g)",
+            "ar": "64 غ",
+            "ku": "64 گرام"
+          },
+          "estimated": false
+        },
+        {
+          "id": "source-2",
+          "amount": 160.0,
+          "names": {
+            "en": "10 pieces (160 g)",
+            "ar": "160 غ",
+            "ku": "160 گرام"
+          },
+          "estimated": false
+        },
+        {
+          "id": "source-3",
+          "amount": 320.0,
+          "names": {
+            "en": "20 pieces (320 g)",
+            "ar": "320 غ",
+            "ku": "320 گرام"
+          },
+          "estimated": false
+        }
+      ],
+      "tags": [
+        "generic",
+        "USDA"
+      ],
+      "source": {
+        "type": "usda",
+        "fdcId": 170718,
+        "url": "https://fdc.nal.usda.gov/food-details/170718/nutrients",
+        "description": "Fast foods, chicken, breaded and fried, boneless pieces, plain",
+        "license": "CC0-1.0",
+        "publicationDate": "2019-04-01"
+      },
+      "calories": 307.0,
+      "protein": 15.92,
+      "fat": 20.36,
+      "carbs": 14.93
+    },
+    {
+      "id": "usda_sr_171043",
+      "canonicalId": "usda_sr_171043",
+      "names": {
+        "en": "Honey mustard dip",
+        "ar": "صلصة خردل بالعسل",
+        "ku": "سۆسی خەردەل و هەنگوین"
+      },
+      "categoryId": "dips",
+      "category": "USDA",
+      "synonyms": [
+        "Salad dressing, honey mustard, regular",
+        "Honey mustard dip",
+        "صلصة خردل بالعسل",
+        "سۆسی خەردەل و هەنگوین"
+      ],
+      "referenceAmount": 100,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "source-0",
+          "amount": 30.0,
+          "names": {
+            "en": "2 tbsp (30 g)",
+            "ar": "30 غ",
+            "ku": "30 گرام"
+          },
+          "estimated": false
+        }
+      ],
+      "tags": [
+        "generic",
+        "USDA"
+      ],
+      "source": {
+        "type": "usda",
+        "fdcId": 171043,
+        "url": "https://fdc.nal.usda.gov/food-details/171043/nutrients",
+        "description": "Salad dressing, honey mustard, regular",
+        "license": "CC0-1.0",
+        "publicationDate": "2019-04-01"
+      },
+      "calories": 464.0,
+      "protein": 0.87,
+      "fat": 40.83,
+      "carbs": 23.33
+    },
+    {
+      "id": "usda_sr_173321",
+      "canonicalId": "usda_sr_173321",
+      "names": {
+        "en": "Fast-food chicken tenders",
+        "ar": "ستربس دجاج المطاعم",
+        "ku": "ستریپسی مریشکی فاست فوود"
+      },
+      "categoryId": "fried-chicken",
+      "category": "USDA",
+      "synonyms": [
+        "Fast foods, chicken tenders",
+        "Fast-food chicken tenders",
+        "ستربس دجاج المطاعم",
+        "ستریپسی مریشکی فاست فوود",
+        "chicken fingers",
+        "chicken strips",
+        "chicken tenders",
+        "أصابع دجاج",
+        "ستربس دجاج",
+        "تندر دجاج",
+        "پەنجە مریشک",
+        "ستریپسی مریشک",
+        "تەندەری مریشک",
+        "crispy chicken strips",
+        "fried chicken fingers",
+        "أصابع دجاج مقلية",
+        "پەنجە مریشکی سوورکراوە"
+      ],
+      "referenceAmount": 100,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "source-1",
+          "amount": 184.0,
+          "names": {
+            "en": "1 serving (184 g)",
+            "ar": "184 غ",
+            "ku": "184 گرام"
+          },
+          "estimated": false
+        },
+        {
+          "id": "strip-1",
+          "amount": 30.0,
+          "estimated": true,
+          "names": {
+            "en": "1 × 30 g",
+            "ar": "1 × 30 غ",
+            "ku": "1 × 30 گرام"
+          }
+        },
+        {
+          "id": "strip-2",
+          "amount": 60.0,
+          "estimated": true,
+          "names": {
+            "en": "2 × 30 g",
+            "ar": "2 × 30 غ",
+            "ku": "2 × 30 گرام"
+          }
+        },
+        {
+          "id": "strip-3",
+          "amount": 90.0,
+          "estimated": true,
+          "names": {
+            "en": "3 × 30 g",
+            "ar": "3 × 30 غ",
+            "ku": "3 × 30 گرام"
+          }
+        },
+        {
+          "id": "strip-4",
+          "amount": 120.0,
+          "estimated": true,
+          "names": {
+            "en": "4 × 30 g",
+            "ar": "4 × 30 غ",
+            "ku": "4 × 30 گرام"
+          }
+        },
+        {
+          "id": "strip-6",
+          "amount": 180.0,
+          "estimated": true,
+          "names": {
+            "en": "6 × 30 g",
+            "ar": "6 × 30 غ",
+            "ku": "6 × 30 گرام"
+          }
+        }
+      ],
+      "tags": [
+        "generic",
+        "USDA"
+      ],
+      "source": {
+        "type": "usda",
+        "fdcId": 173321,
+        "url": "https://fdc.nal.usda.gov/food-details/173321/nutrients",
+        "description": "Fast foods, chicken tenders",
+        "license": "CC0-1.0",
+        "publicationDate": "2019-04-01"
+      },
+      "calories": 271.0,
+      "protein": 19.22,
+      "fat": 13.95,
+      "carbs": 17.25
+    },
+    {
+      "id": "usda_sr_173346",
+      "canonicalId": "usda_sr_173346",
+      "names": {
+        "en": "Breaded chicken fingers, frozen, prepared",
+        "ar": "أصابع دجاج بالبقسماط، مجمدة بعد التحضير",
+        "ku": "پەنجە مریشکی سوخاریی بەستوو، ئامادەکراو"
+      },
+      "categoryId": "fried-chicken",
+      "category": "USDA",
+      "synonyms": [
+        "Chicken tenders, breaded, frozen, prepared",
+        "Breaded chicken fingers, frozen, prepared",
+        "أصابع دجاج بالبقسماط، مجمدة بعد التحضير",
+        "پەنجە مریشکی سوخاریی بەستوو، ئامادەکراو",
+        "chicken fingers",
+        "chicken strips",
+        "chicken tenders",
+        "أصابع دجاج",
+        "ستربس دجاج",
+        "تندر دجاج",
+        "پەنجە مریشک",
+        "ستریپسی مریشک",
+        "تەندەری مریشک"
+      ],
+      "referenceAmount": 100,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "strip-1",
+          "amount": 21.0,
+          "estimated": true,
+          "names": {
+            "en": "1 × 21 g",
+            "ar": "1 × 21 غ",
+            "ku": "1 × 21 گرام"
+          }
+        },
+        {
+          "id": "strip-2",
+          "amount": 42.0,
+          "estimated": true,
+          "names": {
+            "en": "2 × 21 g",
+            "ar": "2 × 21 غ",
+            "ku": "2 × 21 گرام"
+          }
+        },
+        {
+          "id": "strip-3",
+          "amount": 63.0,
+          "estimated": true,
+          "names": {
+            "en": "3 × 21 g",
+            "ar": "3 × 21 غ",
+            "ku": "3 × 21 گرام"
+          }
+        },
+        {
+          "id": "strip-4",
+          "amount": 84.0,
+          "estimated": true,
+          "names": {
+            "en": "4 × 21 g",
+            "ar": "4 × 21 غ",
+            "ku": "4 × 21 گرام"
+          }
+        },
+        {
+          "id": "strip-6",
+          "amount": 126.0,
+          "estimated": true,
+          "names": {
+            "en": "6 × 21 g",
+            "ar": "6 × 21 غ",
+            "ku": "6 × 21 گرام"
+          }
+        }
+      ],
+      "tags": [
+        "generic",
+        "USDA"
+      ],
+      "source": {
+        "type": "usda",
+        "fdcId": 173346,
+        "url": "https://fdc.nal.usda.gov/food-details/173346/nutrients",
+        "description": "Chicken tenders, breaded, frozen, prepared",
+        "license": "CC0-1.0",
+        "publicationDate": "2019-04-01"
+      },
+      "calories": 240.0,
+      "protein": 14.62,
+      "fat": 13.58,
+      "carbs": 14.86
+    },
+    {
+      "id": "usda_sr_174928",
+      "canonicalId": "usda_sr_174928",
+      "names": {
+        "en": "Plain dry breadcrumbs",
+        "ar": "بقسماط مطحون سادة",
+        "ku": "ئاردی نانی وشک"
+      },
+      "categoryId": "bread-bakery",
+      "category": "USDA",
+      "synonyms": [
+        "Bread, crumbs, dry, grated, plain",
+        "Plain dry breadcrumbs",
+        "بقسماط مطحون سادة",
+        "ئاردی نانی وشک"
+      ],
+      "referenceAmount": 100,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "source-0",
+          "amount": 28.35,
+          "names": {
+            "en": "1 oz (28.35 g)",
+            "ar": "28.35 غ",
+            "ku": "28.35 گرام"
+          },
+          "estimated": false
+        },
+        {
+          "id": "source-1",
+          "amount": 108.0,
+          "names": {
+            "en": "1 cup (108 g)",
+            "ar": "108 غ",
+            "ku": "108 گرام"
+          },
+          "estimated": false
+        }
+      ],
+      "tags": [
+        "generic",
+        "USDA"
+      ],
+      "source": {
+        "type": "usda",
+        "fdcId": 174928,
+        "url": "https://fdc.nal.usda.gov/food-details/174928/nutrients",
+        "description": "Bread, crumbs, dry, grated, plain",
+        "license": "CC0-1.0",
+        "publicationDate": "2019-04-01"
+      },
+      "calories": 395.0,
+      "protein": 13.35,
+      "fat": 5.3,
+      "carbs": 71.98
+    },
+    {
+      "id": "label_kfc_sg_or_drum",
+      "canonicalId": "label_kfc_sg_or_drum",
+      "categoryId": "fried-chicken",
+      "category": "Fast food",
+      "names": {
+        "en": "KFC Original Recipe Chicken Drumstick (SG)",
+        "ar": "كنتاكي، ساق دجاج الوصفة الأصلية (سنغافورة)",
+        "ku": "کەنتاکی، قاچی مریشکی ڕەسەن (سەنگاپور)"
+      },
+      "synonyms": [
+        "Kentucky Fried Chicken",
+        "KFC Singapore",
+        "كنتاكي",
+        "دجاج كنتاكي",
+        "کەنتاکی",
+        "کێنتاکی"
+      ],
+      "calories": 168,
+      "protein": 14.1,
+      "carbs": 6,
+      "fat": 9.8,
+      "referenceAmount": 67,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "piece-1",
+          "amount": 67,
+          "estimated": false,
+          "names": {
+            "en": "1 × 67 g",
+            "ar": "1 × 67 غ",
+            "ku": "1 × 67 گرام"
+          }
+        },
+        {
+          "id": "piece-2",
+          "amount": 134,
+          "estimated": false,
+          "names": {
+            "en": "2 × 67 g",
+            "ar": "2 × 67 غ",
+            "ku": "2 × 67 گرام"
+          }
+        },
+        {
+          "id": "piece-3",
+          "amount": 201,
+          "estimated": false,
+          "names": {
+            "en": "3 × 67 g",
+            "ar": "3 × 67 غ",
+            "ku": "3 × 67 گرام"
+          }
+        }
+      ],
+      "tags": [
+        "branded",
+        "SG"
+      ],
+      "source": {
+        "type": "manufacturer",
+        "brand": "KFC",
+        "product": "Original Recipe Chicken Drumstick",
+        "region": "SG",
+        "labelBasisG": 67,
+        "labelNutrition": {
+          "calories": 168,
+          "protein": 14.1,
+          "carbs": 6,
+          "fat": 9.8
+        },
+        "description": "KFC Singapore published serving per piece. Local cuts and recipes vary. No extra bone adjustment.",
+        "url": "https://beta.kfc.com.sg/nutritionandallergen"
+      }
+    },
+    {
+      "id": "label_kfc_sg_hc_drum",
+      "canonicalId": "label_kfc_sg_hc_drum",
+      "categoryId": "fried-chicken",
+      "category": "Fast food",
+      "names": {
+        "en": "KFC Hot & Crispy Chicken Drumstick (SG)",
+        "ar": "كنتاكي، ساق دجاج حار ومقرمش (سنغافورة)",
+        "ku": "کەنتاکی، قاچی مریشکی تیژ و کریسپی (سەنگاپور)"
+      },
+      "synonyms": [
+        "Kentucky Fried Chicken",
+        "KFC Singapore",
+        "كنتاكي",
+        "دجاج كنتاكي",
+        "کەنتاکی",
+        "کێنتاکی"
+      ],
+      "calories": 213,
+      "protein": 15.5,
+      "carbs": 8.4,
+      "fat": 12.9,
+      "referenceAmount": 77,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "piece-1",
+          "amount": 77,
+          "estimated": false,
+          "names": {
+            "en": "1 × 77 g",
+            "ar": "1 × 77 غ",
+            "ku": "1 × 77 گرام"
+          }
+        },
+        {
+          "id": "piece-2",
+          "amount": 154,
+          "estimated": false,
+          "names": {
+            "en": "2 × 77 g",
+            "ar": "2 × 77 غ",
+            "ku": "2 × 77 گرام"
+          }
+        },
+        {
+          "id": "piece-3",
+          "amount": 231,
+          "estimated": false,
+          "names": {
+            "en": "3 × 77 g",
+            "ar": "3 × 77 غ",
+            "ku": "3 × 77 گرام"
+          }
+        }
+      ],
+      "tags": [
+        "branded",
+        "SG"
+      ],
+      "source": {
+        "type": "manufacturer",
+        "brand": "KFC",
+        "product": "Hot & Crispy Chicken Drumstick",
+        "region": "SG",
+        "labelBasisG": 77,
+        "labelNutrition": {
+          "calories": 213,
+          "protein": 15.5,
+          "carbs": 8.4,
+          "fat": 12.9
+        },
+        "description": "KFC Singapore published serving per piece. Local cuts and recipes vary. No extra bone adjustment.",
+        "url": "https://beta.kfc.com.sg/nutritionandallergen"
+      }
+    },
+    {
+      "id": "label_kfc_sg_or_keel",
+      "canonicalId": "label_kfc_sg_or_keel",
+      "categoryId": "fried-chicken",
+      "category": "Fast food",
+      "names": {
+        "en": "KFC Original Recipe Chicken Keel (breast) (SG)",
+        "ar": "كنتاكي، صدر دجاج الوصفة الأصلية (سنغافورة)",
+        "ku": "کەنتاکی، سنگی مریشکی ڕەسەن (سەنگاپور)"
+      },
+      "synonyms": [
+        "Kentucky Fried Chicken",
+        "KFC Singapore",
+        "كنتاكي",
+        "دجاج كنتاكي",
+        "کەنتاکی",
+        "کێنتاکی"
+      ],
+      "calories": 359,
+      "protein": 30,
+      "carbs": 12.9,
+      "fat": 21,
+      "referenceAmount": 143,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "piece-1",
+          "amount": 143,
+          "estimated": false,
+          "names": {
+            "en": "1 × 143 g",
+            "ar": "1 × 143 غ",
+            "ku": "1 × 143 گرام"
+          }
+        },
+        {
+          "id": "piece-2",
+          "amount": 286,
+          "estimated": false,
+          "names": {
+            "en": "2 × 143 g",
+            "ar": "2 × 143 غ",
+            "ku": "2 × 143 گرام"
+          }
+        },
+        {
+          "id": "piece-3",
+          "amount": 429,
+          "estimated": false,
+          "names": {
+            "en": "3 × 143 g",
+            "ar": "3 × 143 غ",
+            "ku": "3 × 143 گرام"
+          }
+        }
+      ],
+      "tags": [
+        "branded",
+        "SG"
+      ],
+      "source": {
+        "type": "manufacturer",
+        "brand": "KFC",
+        "product": "Original Recipe Chicken Keel (breast)",
+        "region": "SG",
+        "labelBasisG": 143,
+        "labelNutrition": {
+          "calories": 359,
+          "protein": 30,
+          "carbs": 12.9,
+          "fat": 21
+        },
+        "description": "KFC Singapore published serving per piece. Local cuts and recipes vary. No extra bone adjustment.",
+        "url": "https://beta.kfc.com.sg/nutritionandallergen"
+      }
+    },
+    {
+      "id": "label_kfc_sg_hc_keel",
+      "canonicalId": "label_kfc_sg_hc_keel",
+      "categoryId": "fried-chicken",
+      "category": "Fast food",
+      "names": {
+        "en": "KFC Hot & Crispy Chicken Keel (breast) (SG)",
+        "ar": "كنتاكي، صدر دجاج حار ومقرمش (سنغافورة)",
+        "ku": "کەنتاکی، سنگی مریشکی تیژ و کریسپی (سەنگاپور)"
+      },
+      "synonyms": [
+        "Kentucky Fried Chicken",
+        "KFC Singapore",
+        "كنتاكي",
+        "دجاج كنتاكي",
+        "کەنتاکی",
+        "کێنتاکی"
+      ],
+      "calories": 411,
+      "protein": 29.7,
+      "carbs": 16.2,
+      "fat": 24.9,
+      "referenceAmount": 147,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "piece-1",
+          "amount": 147,
+          "estimated": false,
+          "names": {
+            "en": "1 × 147 g",
+            "ar": "1 × 147 غ",
+            "ku": "1 × 147 گرام"
+          }
+        },
+        {
+          "id": "piece-2",
+          "amount": 294,
+          "estimated": false,
+          "names": {
+            "en": "2 × 147 g",
+            "ar": "2 × 147 غ",
+            "ku": "2 × 147 گرام"
+          }
+        },
+        {
+          "id": "piece-3",
+          "amount": 441,
+          "estimated": false,
+          "names": {
+            "en": "3 × 147 g",
+            "ar": "3 × 147 غ",
+            "ku": "3 × 147 گرام"
+          }
+        }
+      ],
+      "tags": [
+        "branded",
+        "SG"
+      ],
+      "source": {
+        "type": "manufacturer",
+        "brand": "KFC",
+        "product": "Hot & Crispy Chicken Keel (breast)",
+        "region": "SG",
+        "labelBasisG": 147,
+        "labelNutrition": {
+          "calories": 411,
+          "protein": 29.7,
+          "carbs": 16.2,
+          "fat": 24.9
+        },
+        "description": "KFC Singapore published serving per piece. Local cuts and recipes vary. No extra bone adjustment.",
+        "url": "https://beta.kfc.com.sg/nutritionandallergen"
+      }
+    },
+    {
+      "id": "label_kfc_sg_or_thigh",
+      "canonicalId": "label_kfc_sg_or_thigh",
+      "categoryId": "fried-chicken",
+      "category": "Fast food",
+      "names": {
+        "en": "KFC Original Recipe Chicken Thigh (SG)",
+        "ar": "كنتاكي، فخذ دجاج الوصفة الأصلية (سنغافورة)",
+        "ku": "کەنتاکی، ڕانی مریشکی ڕەسەن (سەنگاپور)"
+      },
+      "synonyms": [
+        "Kentucky Fried Chicken",
+        "KFC Singapore",
+        "كنتاكي",
+        "دجاج كنتاكي",
+        "کەنتاکی",
+        "کێنتاکی"
+      ],
+      "calories": 309,
+      "protein": 25.8,
+      "carbs": 11.1,
+      "fat": 18.1,
+      "referenceAmount": 123,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "piece-1",
+          "amount": 123,
+          "estimated": false,
+          "names": {
+            "en": "1 × 123 g",
+            "ar": "1 × 123 غ",
+            "ku": "1 × 123 گرام"
+          }
+        },
+        {
+          "id": "piece-2",
+          "amount": 246,
+          "estimated": false,
+          "names": {
+            "en": "2 × 123 g",
+            "ar": "2 × 123 غ",
+            "ku": "2 × 123 گرام"
+          }
+        },
+        {
+          "id": "piece-3",
+          "amount": 369,
+          "estimated": false,
+          "names": {
+            "en": "3 × 123 g",
+            "ar": "3 × 123 غ",
+            "ku": "3 × 123 گرام"
+          }
+        }
+      ],
+      "tags": [
+        "branded",
+        "SG"
+      ],
+      "source": {
+        "type": "manufacturer",
+        "brand": "KFC",
+        "product": "Original Recipe Chicken Thigh",
+        "region": "SG",
+        "labelBasisG": 123,
+        "labelNutrition": {
+          "calories": 309,
+          "protein": 25.8,
+          "carbs": 11.1,
+          "fat": 18.1
+        },
+        "description": "KFC Singapore published serving per piece. Local cuts and recipes vary. No extra bone adjustment.",
+        "url": "https://beta.kfc.com.sg/nutritionandallergen"
+      }
+    },
+    {
+      "id": "label_kfc_sg_hc_thigh",
+      "canonicalId": "label_kfc_sg_hc_thigh",
+      "categoryId": "fried-chicken",
+      "category": "Fast food",
+      "names": {
+        "en": "KFC Hot & Crispy Chicken Thigh (SG)",
+        "ar": "كنتاكي، فخذ دجاج حار ومقرمش (سنغافورة)",
+        "ku": "کەنتاکی، ڕانی مریشکی تیژ و کریسپی (سەنگاپور)"
+      },
+      "synonyms": [
+        "Kentucky Fried Chicken",
+        "KFC Singapore",
+        "كنتاكي",
+        "دجاج كنتاكي",
+        "کەنتاکی",
+        "کێنتاکی"
+      ],
+      "calories": 407,
+      "protein": 29.5,
+      "carbs": 16.1,
+      "fat": 24.7,
+      "referenceAmount": 146,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "piece-1",
+          "amount": 146,
+          "estimated": false,
+          "names": {
+            "en": "1 × 146 g",
+            "ar": "1 × 146 غ",
+            "ku": "1 × 146 گرام"
+          }
+        },
+        {
+          "id": "piece-2",
+          "amount": 292,
+          "estimated": false,
+          "names": {
+            "en": "2 × 146 g",
+            "ar": "2 × 146 غ",
+            "ku": "2 × 146 گرام"
+          }
+        },
+        {
+          "id": "piece-3",
+          "amount": 438,
+          "estimated": false,
+          "names": {
+            "en": "3 × 146 g",
+            "ar": "3 × 146 غ",
+            "ku": "3 × 146 گرام"
+          }
+        }
+      ],
+      "tags": [
+        "branded",
+        "SG"
+      ],
+      "source": {
+        "type": "manufacturer",
+        "brand": "KFC",
+        "product": "Hot & Crispy Chicken Thigh",
+        "region": "SG",
+        "labelBasisG": 146,
+        "labelNutrition": {
+          "calories": 407,
+          "protein": 29.5,
+          "carbs": 16.1,
+          "fat": 24.7
+        },
+        "description": "KFC Singapore published serving per piece. Local cuts and recipes vary. No extra bone adjustment.",
+        "url": "https://beta.kfc.com.sg/nutritionandallergen"
+      }
+    },
+    {
+      "id": "label_kfc_sg_or_wing",
+      "canonicalId": "label_kfc_sg_or_wing",
+      "categoryId": "fried-chicken",
+      "category": "Fast food",
+      "names": {
+        "en": "KFC Original Recipe Chicken Wing (SG)",
+        "ar": "كنتاكي، جناح دجاج الوصفة الأصلية (سنغافورة)",
+        "ku": "کەنتاکی، باڵی مریشکی ڕەسەن (سەنگاپور)"
+      },
+      "synonyms": [
+        "Kentucky Fried Chicken",
+        "KFC Singapore",
+        "كنتاكي",
+        "دجاج كنتاكي",
+        "کەنتاکی",
+        "کێنتاکی"
+      ],
+      "calories": 186,
+      "protein": 15.6,
+      "carbs": 6.7,
+      "fat": 10.9,
+      "referenceAmount": 74,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "piece-1",
+          "amount": 74,
+          "estimated": false,
+          "names": {
+            "en": "1 × 74 g",
+            "ar": "1 × 74 غ",
+            "ku": "1 × 74 گرام"
+          }
+        },
+        {
+          "id": "piece-2",
+          "amount": 148,
+          "estimated": false,
+          "names": {
+            "en": "2 × 74 g",
+            "ar": "2 × 74 غ",
+            "ku": "2 × 74 گرام"
+          }
+        },
+        {
+          "id": "piece-3",
+          "amount": 222,
+          "estimated": false,
+          "names": {
+            "en": "3 × 74 g",
+            "ar": "3 × 74 غ",
+            "ku": "3 × 74 گرام"
+          }
+        }
+      ],
+      "tags": [
+        "branded",
+        "SG"
+      ],
+      "source": {
+        "type": "manufacturer",
+        "brand": "KFC",
+        "product": "Original Recipe Chicken Wing",
+        "region": "SG",
+        "labelBasisG": 74,
+        "labelNutrition": {
+          "calories": 186,
+          "protein": 15.6,
+          "carbs": 6.7,
+          "fat": 10.9
+        },
+        "description": "KFC Singapore published serving per piece. Local cuts and recipes vary. No extra bone adjustment.",
+        "url": "https://beta.kfc.com.sg/nutritionandallergen"
+      }
+    },
+    {
+      "id": "label_kfc_sg_hc_wing",
+      "canonicalId": "label_kfc_sg_hc_wing",
+      "categoryId": "fried-chicken",
+      "category": "Fast food",
+      "names": {
+        "en": "KFC Hot & Crispy Chicken Wing (SG)",
+        "ar": "كنتاكي، جناح دجاج حار ومقرمش (سنغافورة)",
+        "ku": "کەنتاکی، باڵی مریشکی تیژ و کریسپی (سەنگاپور)"
+      },
+      "synonyms": [
+        "Kentucky Fried Chicken",
+        "KFC Singapore",
+        "كنتاكي",
+        "دجاج كنتاكي",
+        "کەنتاکی",
+        "کێنتاکی"
+      ],
+      "calories": 225,
+      "protein": 16.3,
+      "carbs": 8.9,
+      "fat": 13.6,
+      "referenceAmount": 81,
+      "nutritionUnit": "g",
+      "micros": {},
+      "portions": [
+        {
+          "id": "piece-1",
+          "amount": 81,
+          "estimated": false,
+          "names": {
+            "en": "1 × 81 g",
+            "ar": "1 × 81 غ",
+            "ku": "1 × 81 گرام"
+          }
+        },
+        {
+          "id": "piece-2",
+          "amount": 162,
+          "estimated": false,
+          "names": {
+            "en": "2 × 81 g",
+            "ar": "2 × 81 غ",
+            "ku": "2 × 81 گرام"
+          }
+        },
+        {
+          "id": "piece-3",
+          "amount": 243,
+          "estimated": false,
+          "names": {
+            "en": "3 × 81 g",
+            "ar": "3 × 81 غ",
+            "ku": "3 × 81 گرام"
+          }
+        }
+      ],
+      "tags": [
+        "branded",
+        "SG"
+      ],
+      "source": {
+        "type": "manufacturer",
+        "brand": "KFC",
+        "product": "Hot & Crispy Chicken Wing",
+        "region": "SG",
+        "labelBasisG": 81,
+        "labelNutrition": {
+          "calories": 225,
+          "protein": 16.3,
+          "carbs": 8.9,
+          "fat": 13.6
+        },
+        "description": "KFC Singapore published serving per piece. Local cuts and recipes vary. No extra bone adjustment.",
+        "url": "https://beta.kfc.com.sg/nutritionandallergen"
+      }
+    },
+    {
+      "id": "recipe_baked_fingers",
+      "canonicalId": "recipe_baked_fingers",
+      "names": {
+        "en": "Baked chicken fingers (estimate)",
+        "ar": "أصابع دجاج بالفرن (تقديري)",
+        "ku": "پەنجە مریشکی فڕن (خەمڵاندن)"
+      },
+      "category": "Recipe",
+      "categoryId": "fried-chicken",
+      "synonyms": [
+        "chicken fingers",
+        "chicken strips",
+        "chicken tenders",
+        "أصابع دجاج",
+        "ستربس دجاج",
+        "تندر دجاج",
+        "پەنجە مریشک",
+        "ستریپسی مریشک",
+        "تەندەری مریشک",
+        "oven baked tenders",
+        "دجاج مخبوز",
+        "مریشکی فڕن"
+      ],
+      "referenceAmount": 100,
+      "nutritionUnit": "g",
+      "micros": {},
+      "tags": [
+        "recipe",
+        "estimate"
+      ],
+      "source": {
+        "type": "recipe_estimate",
+        "description": "Modeled standard recipe. Nutrition and finished volume vary with preparation; not a branded product.",
+        "yieldAmount": 145,
+        "yieldUnit": "g",
+        "ingredients": [
+          {
+            "fdcId": 171477,
+            "grams": 120,
+            "description": "Chicken, broilers or fryers, breast, meat only, cooked, roasted"
+          },
+          {
+            "fdcId": 174928,
+            "grams": 20,
+            "description": "Bread, crumbs, dry, grated, plain"
+          },
+          {
+            "fdcId": 171413,
+            "grams": 5,
+            "description": "Oil, olive, salad or cooking"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "id": "recipe-serving",
+          "amount": 145,
+          "names": {
+            "en": "Recipe serving (estimate)",
+            "ar": "حصة الوصفة (تقديرية)",
+            "ku": "پشکی ڕێچکە (خەمڵێنراو)"
+          },
+          "estimated": true
+        }
+      ],
+      "calories": 221.5172,
+      "protein": 27.5131,
+      "fat": 7.1338,
+      "carbs": 9.9283
+    },
+    {
+      "id": "recipe_tenders_meal",
+      "canonicalId": "recipe_tenders_meal",
+      "names": {
+        "en": "Chicken tenders, slaw & BBQ dip (estimate)",
+        "ar": "وجبة ستربس وكول سلو وباربيكيو (تقديري)",
+        "ku": "ژەمی ستریپس و کۆڵسلۆ و باربەکیو (خەمڵاندن)"
+      },
+      "category": "Recipe",
+      "categoryId": "prepared-meals",
+      "synonyms": [
+        "fried chicken meal",
+        "3 tenders with coleslaw",
+        "وجبة دجاج مقلي",
+        "ژەمی مریشکی سوورکراوە"
+      ],
+      "referenceAmount": 100,
+      "nutritionUnit": "g",
+      "micros": {},
+      "tags": [
+        "recipe",
+        "estimate"
+      ],
+      "source": {
+        "type": "recipe_estimate",
+        "description": "Estimated plate of three 30 g strips, 116 g slaw and 17 g BBQ sauce. No drink.",
+        "yieldAmount": 223,
+        "yieldUnit": "g",
+        "ingredients": [
+          {
+            "fdcId": 173321,
+            "grams": 90,
+            "description": "Fast foods, chicken tenders"
+          },
+          {
+            "fdcId": 170300,
+            "grams": 116,
+            "description": "Fast foods, coleslaw"
+          },
+          {
+            "fdcId": 174523,
+            "grams": 17,
+            "description": "Sauce, barbecue"
+          }
+        ]
+      },
+      "portions": [
+        {
+          "id": "recipe-serving",
+          "amount": 223,
+          "names": {
+            "en": "Recipe serving (estimate)",
+            "ar": "حصة الوصفة (تقديرية)",
+            "ku": "پشکی ڕێچکە (خەمڵێنراو)"
+          },
+          "estimated": true
+        }
+      ],
+      "calories": 202.0717,
+      "protein": 8.3136,
+      "fat": 10.833,
+      "carbs": 17.8154
     }
   ]
 }

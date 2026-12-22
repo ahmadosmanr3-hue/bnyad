@@ -30,6 +30,8 @@ dependencies:
   # Lets the isolated browser demo disable external navigation.
   url_launcher_platform_interface: ^2.3.2
   package_info_plus: ^10.2.2
+  camera: ^0.12.2
+  image: ^4.13.1
 
 dev_dependencies:
   flutter_test:

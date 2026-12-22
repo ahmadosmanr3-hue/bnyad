@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:nutrify/models/scan_meal_draft.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -27,7 +28,8 @@ Map<String, String> labels(String en, String ar, String ku) => {
   'ku': ku,
 };
 
-void main() {
+void main() => runVisual(false);
+void runVisual(bool automatic) {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets(
     'visual scanner distinguishes evidence, measures and saves through authenticated API',
@@ -38,16 +40,28 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final backend = DemoBackend(prefs);
       await backend.reset();
-      final cases = [
-        ('rice-chicken-vegetables', 'separate', '', 'g2', true),
-        ('biryani', 'prepared', 'k2_chicken', 'g2', false),
-        ('dolma', 'prepared', 'k1', 'v3', true),
-        ('shawarma', 'prepared', 'a3', 'p1', false),
-        ('soup', 'prepared', 'i8', 'v3', true),
-        ('mixed-plate', 'separate', '', 'p1', false),
-        ('drink', 'separate', '', 'b2', true),
-        ('unknown', 'unclear', '', '', false),
-      ];
+      late final AppState state;
+      final cases = automatic
+          ? [
+              ('dolma', 'prepared', 'k1', 'v3', true),
+              ('biryani', 'prepared', 'k2_chicken', 'g2', false),
+              ('shawarma', 'prepared', 'a3', 'p1', true),
+              ('mixed-plate', 'separate', '', 'g2', false),
+              ('fried-chicken', 'prepared', 'i4', 'p1', false),
+              ('chicken-fingers', 'prepared', 'usda_sr_173321', 'p1', true),
+              ('soup', 'prepared', 'i8', 'v3', false),
+              ('milk', 'separate', '', 'usda_sr_171265', false),
+            ]
+          : [
+              ('rice-chicken-vegetables', 'separate', '', 'g2', true),
+              ('biryani', 'prepared', 'k2_chicken', 'g2', false),
+              ('dolma', 'prepared', 'k1', 'v3', true),
+              ('shawarma', 'prepared', 'a3', 'p1', false),
+              ('soup', 'prepared', 'i8', 'v3', true),
+              ('mixed-plate', 'separate', '', 'p1', false),
+              ('drink', 'separate', '', 'b2', true),
+              ('unknown', 'unclear', '', '', false),
+            ];
       var scans = 0;
       var saves = 0;
       final client = MockClient((request) async {
@@ -61,7 +75,44 @@ void main() {
             'مثال مرئي محاكى.',
             'نموونەی وێنەیی دەستکرد.',
           );
-          final title = labels(name, 'وجبة للمراجعة', 'ژەمی پشکنین');
+          final portions = <ScanFoodPortion>[];
+          if (automatic) {
+            expect(payload['estimatePortions'], true);
+            if (name == 'mixed-plate') {
+              portions.addAll([
+                ScanFoodPortion(state.catalog.foods['g2']!, 450),
+                ScanFoodPortion(state.catalog.foods['p1']!, 150),
+              ]);
+            } else {
+              portions.add(
+                ScanFoodPortion(
+                  state.catalog.foods[dish.isEmpty ? ingredient : dish]!,
+                  [
+                    310.0,
+                    320.0,
+                    190.0,
+                    600.0,
+                    175.0,
+                    90.0,
+                    250.0,
+                    220.0,
+                  ][scans - 1],
+                ),
+              );
+            }
+          }
+          final title = !automatic
+              ? labels(name, 'وجبة للمراجعة', 'ژەمی پشکنین')
+              : name == 'mixed-plate'
+              ? labels(
+                  'Rice and grilled chicken',
+                  'أرز ودجاج مشوي',
+                  'برنج و مریشکی برژاو',
+                )
+              : {
+                  for (final l in ['en', 'ar', 'ku'])
+                    l: portions.first.food.getLocalizedName(l),
+                };
           return http.Response(
             jsonEncode({
               'simulated': true,
@@ -71,8 +122,29 @@ void main() {
                 'components': [],
                 'visual_review': {
                   'kind': kind,
+                  if (automatic)
+                    'preview': {
+                      'mode': dish.isEmpty ? 'components' : 'dish',
+                      'partial': false,
+                      'items': [
+                        for (final p in portions)
+                          {
+                            ...p.toRequest(),
+                            'nutrition': p.totals,
+                            'low': p.amount! * .7,
+                            'high': p.amount! * 1.3,
+                            'scale': 'approximate',
+                            'basis': evidence,
+                          },
+                      ],
+                    },
                   'candidates': [
-                    if (dish.isNotEmpty) {'names': title, 'catalogId': dish},
+                    if (dish.isNotEmpty)
+                      {
+                        'names': title,
+                        'catalogId': dish,
+                        'confidence': 'supported',
+                      },
                   ],
                   'observations': [
                     if (ingredient.isNotEmpty)
@@ -82,7 +154,14 @@ void main() {
                         'confidence': 'supported',
                         'catalogId': ingredient,
                       },
-                    if (kind == 'separate')
+                    if (automatic && name == 'mixed-plate')
+                      {
+                        'names': labels('Chicken', 'دجاج', 'مریشک'),
+                        'catalogId': 'p1',
+                        'evidence': evidence,
+                        'confidence': 'supported',
+                      },
+                    if (!automatic && kind == 'separate')
                       {
                         'names': labels(
                           'Unidentified sauce',
@@ -105,6 +184,9 @@ void main() {
             request.headers['Authorization'],
             'Bearer ${DemoBackend.token}',
           );
+          if (automatic && scans == 4) {
+            expect(jsonDecode(request.body)['meal_type'], 'lunch');
+          }
           saves++;
         }
         return backend.handle(request);
@@ -114,7 +196,7 @@ void main() {
         storage: DemoStorage(prefs),
         client: client,
       );
-      final state = AppState(
+      state = AppState(
         authService: AuthService(api: api),
         apiService: api,
         initializeOnCreate: false,
@@ -179,6 +261,51 @@ void main() {
         }
         expect(editor, findsOneWidget);
         final draft = tester.widget<ScanResultEditor>(editor).draft;
+        if (automatic) {
+          expect(draft.valid, isTrue, reason: entry.$1);
+          expect(draft.items.first.estimate, isNotNull);
+          await frames(tester);
+          await binding.takeScreenshot(
+            '${Platform.operatingSystem}-auto-${entry.$1}-$lang',
+          );
+          final initial = draft.totals['calories']!;
+          if (entry.$1 == 'mixed-plate') {
+            await tap(tester, find.byKey(const ValueKey('plate-½')));
+            expect(draft.plateGrams, 300);
+            expect(draft.totals['calories'], closeTo(initial / 2, .001));
+            await tap(tester, find.byKey(const ValueKey('scan-meal')));
+            await tap(tester, find.text('Lunch').last);
+            expect(draft.mealType, 'lunch');
+          }
+          final prior = draft.items.first.amount!;
+          final plus = find.byKey(const ValueKey('scan-plus-0'));
+          for (var drag = 0; drag < 6 && plus.evaluate().isEmpty; drag++) {
+            await tester.drag(
+              find
+                  .descendant(of: editor, matching: find.byType(ListView))
+                  .first,
+              const Offset(0, -180),
+            );
+            await frames(tester, 4);
+          }
+          await tap(tester, plus);
+          expect(
+            draft.items.first.amount,
+            prior + (draft.items.first.food.isLiquid ? 25 : 10),
+          );
+          await tap(tester, find.byKey(const ValueKey('scan-minus-0')));
+          await binding.takeScreenshot(
+            '${Platform.operatingSystem}-portions-${entry.$1}-$lang',
+          );
+          await tap(tester, find.byKey(const ValueKey('scan-confirm')));
+          await tap(tester, find.byKey(const ValueKey('scan-save')));
+          await frames(tester, 16);
+          expect(editor, findsNothing);
+          navigator.pop();
+          await frames(tester);
+          expect(tester.takeException(), isNull);
+          continue;
+        }
         expect(draft.items, isEmpty);
         expect(draft.valid, false);
         await binding.takeScreenshot(
@@ -225,7 +352,7 @@ void main() {
         expect(tester.takeException(), isNull);
       }
       expect(scans, 8);
-      expect(saves, 7);
+      expect(saves, automatic ? 8 : 7);
       tester.testTextInput.unregister();
     },
   );

@@ -225,6 +225,7 @@ class DemoBackend {
             'amount': p.amount,
             'amount_unit': p.food.nutritionUnit,
             ...p.totals,
+            if (body['meal_type'] != null) 'meal_type': body['meal_type'],
             'logged_at': body['logged_at'],
             'consumed_at': body['consumed_at'],
           };

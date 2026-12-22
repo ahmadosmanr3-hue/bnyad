@@ -1,3 +1,4 @@
+import 'package:nutrify/screens/meal_camera.dart';
 import 'package:nutrify/models/scan_meal_draft.dart';
 import 'package:nutrify/screens/scan_result_editor.dart';
 import 'package:nutrify/l10n/scan_result_strings.dart';
@@ -27,13 +28,15 @@ class ScannerScreen extends StatefulWidget {
 class _ScannerScreenState extends State<ScannerScreen> {
   late final ImagePicker _picker = widget.picker ?? ImagePicker();
   bool _isAnalyzing = false;
+  bool _selecting = false;
   Map<String, dynamic>? _scannedFood;
   ScanMealDraft? _scanDraft;
   int? _scanOwner;
+  Uint8List? _analyzingPhoto;
   double? _weighedGrams;
   String? _error;
 
-  Future<void> _reviewScan() async {
+  Future<void> _reviewScan({Uint8List? photo}) async {
     final state = context.read<AppState>();
     final owner = state.sessionAccountId;
     final scan = _scannedFood;
@@ -50,22 +53,25 @@ class _ScannerScreenState extends State<ScannerScreen> {
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => Consumer<AppState>(
-          builder: (_, current, _) => ScanResultEditor(
-            draft: draft,
-            foods: current.catalog.foods,
-            disabled: current.catalog.disabled,
-            lang: state.lang,
-            simulated: scan['simulated'] == true,
-            onSave: (d) async {
-              if (state.sessionAccountId != owner ||
-                  state.catalog.revision == null) {
-                return false;
-              }
-              return state.addReviewedScan(
-                d.toRequest(state.catalog.revision!, state.lang),
-              );
-            },
-          ),
+          builder: (_, current, _) => current.sessionAccountId != owner
+              ? const Scaffold(body: Center(child: BackButton()))
+              : ScanResultEditor(
+                  photo: photo,
+                  draft: draft,
+                  foods: current.catalog.foods,
+                  disabled: current.catalog.disabled,
+                  lang: state.lang,
+                  simulated: scan['simulated'] == true,
+                  onSave: (d) async {
+                    if (state.sessionAccountId != owner ||
+                        state.catalog.revision == null) {
+                      return false;
+                    }
+                    return state.addReviewedScan(
+                      d.toRequest(state.catalog.revision!, state.lang),
+                    );
+                  },
+                ),
         ),
       ),
     );
@@ -86,6 +92,17 @@ class _ScannerScreenState extends State<ScannerScreen> {
   String _selectedMealType = 'lunch';
 
   Future<void> _pickAndAnalyze(ImageSource source) async {
+    if (_selecting || _isAnalyzing) return;
+    _selecting = true;
+    try {
+      await _capture(source);
+    } finally {
+      _analyzingPhoto = null;
+      _selecting = false;
+    }
+  }
+
+  Future<void> _capture(ImageSource source) async {
     final state = context.read<AppState>();
     final owner = state.sessionAccountId;
     if (source == ImageSource.camera &&
@@ -95,12 +112,11 @@ class _ScannerScreenState extends State<ScannerScreen> {
     if (!mounted) return;
     if (!await ensureAiConsent(context, state) || !mounted) return;
     try {
-      final XFile? image = await _picker.pickImage(
-        source: source,
-        maxWidth: 1280,
-        maxHeight: 1280,
-        requestFullMetadata: false,
-        imageQuality: 78,
+      final XFile? image = await pickMealPhoto(
+        context,
+        _picker,
+        source,
+        state.lang,
       );
       if (image == null || !mounted) return;
 
@@ -129,6 +145,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
         setState(() => _isAnalyzing = false);
         return;
       }
+      setState(() {
+        _scanOwner = owner;
+        _analyzingPhoto = photos.$1;
+      });
       await _analyzeImage(
         photos.$1,
         side: photos.$2,
@@ -139,6 +159,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
       if (!mounted) return;
       final state = Provider.of<AppState>(context, listen: false);
       setState(() {
+        _analyzingPhoto = null;
         _error = state.t.scanFailed;
         _isAnalyzing = false;
       });
@@ -182,7 +203,11 @@ class _ScannerScreenState extends State<ScannerScreen> {
         dailyFat: df,
         lang: state.lang,
       );
-      if (!mounted || owner != state.sessionAccountId) return;
+      if (!mounted) return;
+      if (owner != state.sessionAccountId) {
+        setState(() => _isAnalyzing = false);
+        return;
+      }
       setState(() {
         if (result == null) {
           _error = AiStrings.get(state.lang, state.aiErrorCode);
@@ -197,7 +222,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
         }
         _isAnalyzing = false;
       });
-      if (result != null) await _reviewScan();
+      if (result != null) await _reviewScan(photo: bytes);
     } catch (e) {
       if (!mounted) return;
       final errStr = e.toString();
@@ -320,105 +345,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
           ),
           const SizedBox(height: 20),
 
-          // Scanner Card
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(32),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(
-                color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                width: 2,
-              ),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  width: 80,
-                  height: 80,
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? AppTheme.indigo.withValues(alpha: 0.1)
-                        : AppTheme.lightSurfaceTint,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.camera_alt,
-                    size: 40,
-                    color: AppTheme.indigo,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  t.readyToScan,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : const Color(0xFF1E293B),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  t.scanSubtitle,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Color(0xFF64748B),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: _isAnalyzing
-                        ? null
-                        : () => _pickAndAnalyze(ImageSource.camera),
-                    icon: _isAnalyzing
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Icon(Icons.camera_alt, size: 20),
-                    label: Text(t.startCamera),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _isAnalyzing
-                        ? null
-                        : () => _pickAndAnalyze(ImageSource.gallery),
-                    icon: const Icon(Icons.upload, size: 20),
-                    label: Text(t.uploadPhoto),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      side: BorderSide(
-                        color: isDark
-                            ? const Color(0xFF1E293B)
-                            : const Color(0xFFE2E8F0),
-                        width: 2,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _mealCamera(context, state),
           const SizedBox(height: 16),
 
           // Error
@@ -684,6 +611,130 @@ class _ScannerScreenState extends State<ScannerScreen> {
             _buildFridgeResult(t, isDark, state),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget _mealCamera(BuildContext context, AppState state) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final s = ScanResultStrings(state.lang);
+    final t = state.t;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 680),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: colors.outlineVariant),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: colors.primary.withValues(alpha: .12),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Icon(
+                        Icons.center_focus_strong_rounded,
+                        size: 30,
+                        color: colors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        _isAnalyzing
+                            ? s.tr(
+                                'Estimating your meal…',
+                                'نقدّر وجبتك…',
+                                'ژەمەکەت دەخەمڵێنین…',
+                              )
+                            : t.readyToScan,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                if (_isAnalyzing) ...[
+                  if (_analyzingPhoto != null &&
+                      state.sessionAccountId == _scanOwner)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.memory(
+                        _analyzingPhoto!,
+                        height: 155,
+                        fit: BoxFit.cover,
+                        excludeFromSemantics: true,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  const LinearProgressIndicator(
+                    minHeight: 5,
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                  ),
+                  const SizedBox(height: 12),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      s.tr(
+                        'Checking visible foods and portions. You can edit the result before logging.',
+                        'نتحقق من الأطعمة الظاهرة والكميات. يمكنك التعديل قبل التسجيل.',
+                        'خواردنە دیارەکان و بڕەکان دەپشکنین. پێش تۆمارکردن دەتوانیت دەستکاری بکەیت.',
+                      ),
+                    ),
+                  ),
+                ] else ...[
+                  Text(
+                    s.tr(
+                      'Take a clear photo from above. Include the whole plate and a spoon for scale if you can.',
+                      'صوّر من الأعلى بوضوح. أظهر الطبق كاملاً وضع ملعقة بجانبه إن أمكن لتقدير الحجم.',
+                      'لە سەرەوە وێنەیەکی ڕوونی تەواوی قاپەکە بگرە. ئەگەر دەکرێت کەوچکێک لە تەنیشتی دابنێ بۆ خەمڵاندنی قەبارە.',
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: () => _pickAndAnalyze(ImageSource.camera),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 54),
+                    ),
+                    icon: const Icon(Icons.camera_alt_outlined),
+                    label: Text(t.startCamera),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () => _pickAndAnalyze(ImageSource.gallery),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                    ),
+                    icon: const Icon(Icons.upload),
+                    label: Text(t.uploadPhoto),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    s.tr(
+                      'One photo is enough. Add a side view next to show depth.',
+                      'تكفي صورة واحدة. يمكنك إضافة صورة جانبية لإظهار العمق.',
+                      'یەک وێنە بەسە. دەتوانیت وێنەی تەنیشت زیاد بکەیت بۆ پیشاندانی قووڵایی.',
+                    ),
+                    style: theme.textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

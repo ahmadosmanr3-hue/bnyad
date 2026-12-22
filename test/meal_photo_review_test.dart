@@ -80,6 +80,8 @@ void main() {
           await tester.tap(find.text('Optional side photo'));
           await tester.pumpAndSettle();
         }
+        await tester.tap(find.byKey(const ValueKey('photo-measures')));
+        await tester.pumpAndSettle();
         final fields = find.byType(TextField);
         await tester.ensureVisible(fields.last);
         await tester.enterText(fields.last, '٢٥٠');

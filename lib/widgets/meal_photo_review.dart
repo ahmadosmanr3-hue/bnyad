@@ -1,3 +1,4 @@
+import 'package:nutrify/screens/meal_camera.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -47,7 +48,7 @@ class _MealPhotoReviewState extends State<_MealPhotoReview> {
   };
   String tr(String en, String ar, String ku) => widget.lang == 'ar'
       ? ar
-      : widget.lang == 'ku'
+      : ['ku', 'ckb'].contains(widget.lang)
       ? ku
       : en;
   @override
@@ -66,12 +67,12 @@ class _MealPhotoReviewState extends State<_MealPhotoReview> {
         photoError = false;
       });
       try {
-        final photo = await widget.picker.pickImage(
-          source: widget.source,
-          maxWidth: 1280,
-          maxHeight: 1280,
-          requestFullMetadata: false,
-          imageQuality: 78,
+        final photo = await pickMealPhoto(
+          context,
+          widget.picker,
+          widget.source,
+          widget.lang,
+          side: second,
         );
         if (photo != null) {
           final bytes = await photo.readAsBytes();
@@ -81,6 +82,12 @@ class _MealPhotoReviewState extends State<_MealPhotoReview> {
                 side = bytes;
               } else {
                 top = bytes;
+                side =
+                    null; // A new main capture invalidates the previous pairing.
+                for (final c in measurements.values) {
+                  c.clear();
+                }
+                measureError = null;
               }
             });
           }
@@ -118,107 +125,168 @@ class _MealPhotoReviewState extends State<_MealPhotoReview> {
               const SizedBox(height: 12),
               Text(
                 tr(
-                  'Use an upright, focused top view in even light. The optional side view must show the same meal and container, not another portion.',
-                  'استخدم صورة علوية واضحة ومعتدلة بإضاءة متوازنة. يجب أن تُظهر الصورة الجانبية الوجبة والوعاء نفسيهما، لا حصة أخرى.',
-                  'وێنەیەکی ڕوون و ڕاست لە سەرەوە بە ڕووناکیی هاوسەنگ بگرە. وێنەی تەنیشت دەبێت هەمان ژەم و دەفر نیشان بدات، نەک پشکێکی تر.',
+                  'Show the rim and depth of the same portion in a side view.',
+                  'أظهر حافة الوعاء وعمقه لنفس الحصة في الصورة الجانبية.',
+                  'لە وێنەی تەنیشتدا لێوار و قووڵایی دەفری هەمان پشک پیشان بدە.',
                 ),
               ),
               const SizedBox(height: 12),
-              Image.memory(
-                top,
-                height: 160,
-                fit: BoxFit.contain,
-                excludeFromSemantics: true,
-              ),
-              TextButton(
-                onPressed: picking ? null : () => pick(false),
-                child: Text(
-                  tr(
-                    'Retake top photo',
-                    'إعادة صورة الأعلى',
-                    'وێنەی سەرەوە دووبارە بگرە',
-                  ),
-                ),
-              ),
-              if (side != null) ...[
-                Image.memory(
-                  side!,
-                  height: 160,
-                  fit: BoxFit.contain,
-                  excludeFromSemantics: true,
-                ),
-                Wrap(
-                  children: [
-                    TextButton(
-                      onPressed: picking ? null : () => pick(true),
-                      child: Text(
-                        tr(
-                          'Retake side photo',
-                          'إعادة الصورة الجانبية',
-                          'وێنەی تەنیشت دووبارە بگرە',
-                        ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final second in [false, true]) ...[
+                    if (second) const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!second || side != null) ...[
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: ColoredBox(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.surfaceContainerHighest,
+                                child: Image.memory(
+                                  second ? side! : top,
+                                  height: 145,
+                                  fit: BoxFit.contain,
+                                  semanticLabel: second
+                                      ? tr('Side', 'جانب', 'تەنیشت')
+                                      : tr('Top', 'أعلى', 'سەرەوە'),
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: picking ? null : () => pick(second),
+                              child: Text(
+                                second
+                                    ? tr(
+                                        'Retake side photo',
+                                        'إعادة الصورة الجانبية',
+                                        'وێنەی تەنیشت دووبارە بگرە',
+                                      )
+                                    : tr(
+                                        'Retake top photo',
+                                        'إعادة صورة الأعلى',
+                                        'وێنەی سەرەوە دووبارە بگرە',
+                                      ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            if (second)
+                              TextButton.icon(
+                                onPressed: picking
+                                    ? null
+                                    : () => setState(() => side = null),
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  size: 18,
+                                ),
+                                label: Text(tr('Remove', 'إزالة', 'لابردن')),
+                              ),
+                          ] else
+                            OutlinedButton(
+                              onPressed: picking ? null : () => pick(true),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(0, 145),
+                                padding: const EdgeInsets.all(10),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.add_a_photo_outlined,
+                                    size: 30,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    tr(
+                                      'Optional side photo',
+                                      'صورة جانبية اختيارية',
+                                      'وێنەی تەنیشت بە ئارەزوو',
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
                       ),
-                    ),
-                    TextButton(
-                      onPressed: picking
-                          ? null
-                          : () => setState(() => side = null),
-                      child: Text(tr('Remove', 'إزالة', 'لابردن')),
                     ),
                   ],
+                ],
+              ),
+              Text(
+                tr(
+                  'Selected photos and optional measurements go to Google Gemini through BNYAD. Check the estimated amounts before saving.',
+                  'تُرسل الصور والقياسات الاختيارية عبر بنياد إلى Google Gemini. راجع الكميات التقديرية قبل الحفظ.',
+                  'وێنە و پێوانە ئارەزوومەندانەکان لە ڕێگەی BNYAD بۆ Google Gemini دەنێردرێن. پێش پاشەکەوتکردن بڕە خەمڵێنراوەکان بپشکنە.',
                 ),
-              ] else
-                OutlinedButton.icon(
-                  onPressed: picking ? null : () => pick(true),
-                  icon: const Icon(Icons.add_a_photo),
-                  label: Text(
-                    tr(
-                      'Optional side photo',
-                      'صورة جانبية اختيارية',
-                      'وێنەی تەنیشت بە ئارەزوو',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              ExpansionTile(
+                key: const ValueKey('photo-measures'),
+                tilePadding: EdgeInsets.zero,
+                title: Text(
+                  tr(
+                    'Add a measurement (optional)',
+                    'إضافة قياس (اختياري)',
+                    'زیادکردنی پێوانە (بە ئارەزوو)',
+                  ),
+                ),
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final ml in [250, 330, 500])
+                        ActionChip(
+                          label: Text(
+                            '$ml mL',
+                            textDirection: TextDirection.ltr,
+                          ),
+                          onPressed: () => setState(
+                            () => measurements['capacityMl']!.text = ml
+                                .toString(),
+                          ),
+                        ),
+                    ],
+                  ),
+                  ...measurements.entries.map(
+                    (entry) => TextField(
+                      controller: entry.value,
+                      textInputAction: TextInputAction.done,
+                      onTapOutside: (_) =>
+                          FocusScope.of(sheetContext).unfocus(),
+                      onSubmitted: (_) => FocusScope.of(sheetContext).unfocus(),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: switch (entry.key) {
+                          'capacityMl' => tr(
+                            'Container capacity (mL), not food volume',
+                            'سعة الوعاء (مل)، وليست حجم الطعام',
+                            'گنجایشی دەفر (مل)، نە قەبارەی خواردن',
+                          ),
+                          'depthCm' => tr(
+                            'Container depth (cm)',
+                            'عمق الوعاء (سم)',
+                            'قووڵایی دەفر (سم)',
+                          ),
+                          _ => tr(
+                            'Weighed food mass (g)',
+                            'وزن الطعام المقاس (غ)',
+                            'کێشی پێوانەکراوی خواردن (گ)',
+                          ),
+                        },
+                      ),
                     ),
                   ),
-                ),
-              Text(
-                tr(
-                  'One or both chosen photos are sent through BNYAD to Google Gemini for the same meal. Photos cannot establish exact weight or volume. Confirm ingredients and measured portions before saving.',
-                  'ترسل الصورة أو الصورتان المختارتان عبر بنياد إلى Google Gemini لتحليل الوجبة نفسها. لا تحدد الصور الوزن أو الحجم بدقة. أكد المكونات والكميات المقاسة قبل الحفظ.',
-                  'یەک یان هەردوو وێنەی هەڵبژێردراو لە ڕێگەی BNYAD بۆ Google Gemini دەنێردرێن بۆ هەمان ژەم. وێنە کێش و قەبارە بە وردی دیاری ناکات. پێش پاشەکەوتکردن پێکهاتە و پشکی پێوانەکراو پشتڕاست بکەرەوە.',
-                ),
-              ),
-              Text(
-                tr(
-                  'Optional measurements shared with Google',
-                  'قياسات اختيارية ترسل إلى Google',
-                  'پێوانەی ئارەزوومەندانە کە بۆ Google دەنێردرێت',
-                ),
-              ),
-              ...measurements.entries.map(
-                (entry) => TextField(
-                  controller: entry.value,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: switch (entry.key) {
-                      'capacityMl' => tr(
-                        'Container capacity (mL), not food volume',
-                        'سعة الوعاء (مل)، وليست حجم الطعام',
-                        'گنجایشی دەفر (مل)، نە قەبارەی خواردن',
-                      ),
-                      'depthCm' => tr(
-                        'Container depth (cm)',
-                        'عمق الوعاء (سم)',
-                        'قووڵایی دەفر (سم)',
-                      ),
-                      _ => tr(
-                        'Weighed food mass (g)',
-                        'وزن الطعام المقاس (غ)',
-                        'کێشی پێوانەکراوی خواردن (گ)',
-                      ),
-                    },
-                  ),
-                ),
+                ],
               ),
               if (measureError != null) Text(measureError!),
               if (photoError)
@@ -251,7 +319,10 @@ class _MealPhotoReviewState extends State<_MealPhotoReview> {
                               : entry.key == 'depthCm'
                               ? 100
                               : 10000;
-                          if (value == null || value < .1 || value > max) {
+                          if (value == null ||
+                              !value.isFinite ||
+                              value < .1 ||
+                              value > max) {
                             setState(
                               () => measureError = tr(
                                 'Check the measured values.',

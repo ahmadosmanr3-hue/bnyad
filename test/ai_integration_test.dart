@@ -114,6 +114,7 @@ void main() {
       expect((body['input'] as Map).keys.toSet(), {
         'recognitionVersion',
         'visualBreakdown',
+        'estimatePortions',
 
         'image',
       });
