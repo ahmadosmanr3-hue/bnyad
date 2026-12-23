@@ -53,11 +53,25 @@ void main() {
       'names': {'en': 'Pomegranate', 'ar': 'رمان', 'ku': 'هەنار'},
     };
     int generated = 0;
+    Map<String, dynamic>? failedInput;
     int savedRequests = 0;
     final client = MockClient((request) async {
       if (request.url.path == '/api/ai/generate') {
         generated++;
-        expect(jsonDecode(request.body)['input']['recognitionVersion'], 2);
+        final input = jsonDecode(request.body)['input'] as Map<String, dynamic>;
+        expect(input['recognitionVersion'], 2);
+        if (generated == 1) {
+          failedInput = input;
+          return http.Response(
+            jsonEncode({
+              'code': 'ai_provider_unavailable',
+              'message': 'Temporarily unavailable',
+            }),
+            503,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        expect(input, failedInput);
         return http.Response(
           jsonEncode({'data': fixture, 'simulated': true}),
           200,
@@ -106,6 +120,12 @@ void main() {
     await tap(tester, find.widgetWithIcon(OutlinedButton, Icons.upload).first);
     expect(find.text('Analyze meal'), findsOneWidget);
     await tap(tester, find.text('Analyze meal'));
+    await frames(tester, 25);
+    expect(generated, 1);
+    expect(find.byType(ScanResultEditor), findsNothing);
+    final retry = find.byKey(const ValueKey('retry-meal-analysis'));
+    expect(retry, findsOneWidget);
+    await tap(tester, retry);
     for (
       var i = 0;
       i < 80 && find.byType(ScanResultEditor).evaluate().isEmpty;
@@ -114,7 +134,7 @@ void main() {
       await frames(tester, 2);
     }
     expect(find.byType(ScanResultEditor), findsOneWidget);
-    expect(generated, 1);
+    expect(generated, 2);
     expect(find.textContaining('SIMULATED AI'), findsOneWidget);
     await binding.takeScreenshot(
       '${Platform.operatingSystem}_scanner-full-flow-en',

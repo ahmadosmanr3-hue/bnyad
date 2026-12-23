@@ -33,6 +33,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
   ScanMealDraft? _scanDraft;
   int? _scanOwner;
   Uint8List? _analyzingPhoto;
+  // Keep failed captures in memory for an explicit retry within this account.
+  (Uint8List, Uint8List?, Map<String, double>?)? _retryPhotos;
   double? _weighedGrams;
   String? _error;
 
@@ -124,6 +126,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
         _isAnalyzing = true;
         _scannedFood = null;
         _scanDraft = null;
+        _retryPhotos = null;
         _error = null;
       });
 
@@ -166,6 +169,43 @@ class _ScannerScreenState extends State<ScannerScreen> {
     }
   }
 
+  Future<void> _retryMeal() async {
+    final state = context.read<AppState>();
+    final owner = _scanOwner;
+    final photos = _retryPhotos;
+    if (_selecting ||
+        _isAnalyzing ||
+        photos == null ||
+        owner == null ||
+        owner != state.sessionAccountId) {
+      return;
+    }
+    _selecting = true;
+    try {
+      if (!await ensureAiConsent(context, state) ||
+          !mounted ||
+          owner != state.sessionAccountId) {
+        if (mounted) setState(() => _retryPhotos = null);
+        return;
+      }
+      setState(() {
+        _error = null;
+        _isAnalyzing = true;
+        _analyzingPhoto = photos.$1;
+        _retryPhotos = null;
+      });
+      await _analyzeImage(
+        photos.$1,
+        side: photos.$2,
+        owner: owner,
+        container: photos.$3,
+      );
+    } finally {
+      _analyzingPhoto = null;
+      _selecting = false;
+    }
+  }
+
   Future<void> _analyzeImage(
     Uint8List bytes, {
     Uint8List? side,
@@ -182,6 +222,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
     if (!isOnline) {
       setState(() {
         _error = state.t.noInternet;
+        _retryPhotos = (bytes, side, container);
         _isAnalyzing = false;
       });
       return;
@@ -213,7 +254,16 @@ class _ScannerScreenState extends State<ScannerScreen> {
           _error = AiStrings.get(state.lang, state.aiErrorCode);
           _scannedFood = null;
           _scanDraft = null;
+          if ([
+            'unavailable',
+            'providerQuota',
+            'rateLimit',
+            'quota',
+          ].contains(state.aiErrorCode)) {
+            _retryPhotos = (bytes, side, container);
+          }
         } else {
+          _retryPhotos = null;
           _scannedFood = result;
           _scanOwner = owner;
           _weighedGrams = container?['foodGrams'];
@@ -225,14 +275,18 @@ class _ScannerScreenState extends State<ScannerScreen> {
       if (result != null) await _reviewScan(photo: bytes);
     } catch (e) {
       if (!mounted) return;
+      if (owner != state.sessionAccountId) {
+        setState(() => _isAnalyzing = false);
+        return;
+      }
       final errStr = e.toString();
+      final transient =
+          errStr.contains('SocketException') ||
+          errStr.contains('ClientException') ||
+          errStr.contains('TimeoutException');
       setState(() {
-        _error =
-            (errStr.contains('SocketException') ||
-                errStr.contains('ClientException') ||
-                errStr.contains('TimeoutException'))
-            ? state.t.errorNetwork
-            : state.t.scanFailed;
+        _retryPhotos = transient ? (bytes, side, container) : null;
+        _error = transient ? state.t.errorNetwork : state.t.scanFailed;
         _isAnalyzing = false;
       });
     }
@@ -328,6 +382,12 @@ class _ScannerScreenState extends State<ScannerScreen> {
     final state = context.watch<AppState>();
     final t = state.t;
     final isDark = state.isDark;
+    if (_scanOwner != state.sessionAccountId) {
+      _retryPhotos = null;
+      _analyzingPhoto = null;
+      _scannedFood = null;
+      _scanDraft = null;
+    }
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -382,26 +442,19 @@ class _ScannerScreenState extends State<ScannerScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: () => setState(() => _error = null),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppTheme.rose.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        t.tryAgain,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.rose,
-                        ),
-                      ),
+                  if (_retryPhotos != null)
+                    TextButton(
+                      key: const ValueKey('retry-meal-analysis'),
+                      onPressed: _selecting || _isAnalyzing ? null : _retryMeal,
+                      child: Text(t.tryAgain),
                     ),
+                  IconButton(
+                    tooltip: t.cancel,
+                    onPressed: () => setState(() {
+                      _error = null;
+                      _retryPhotos = null;
+                    }),
+                    icon: const Icon(Icons.close, size: 18),
                   ),
                 ],
               ),
