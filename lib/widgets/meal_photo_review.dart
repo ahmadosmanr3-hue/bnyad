@@ -14,12 +14,26 @@ Future<MealPhotoReview?> showMealPhotoReview(
 }) => showModalBottomSheet<MealPhotoReview>(
   context: context,
   isScrollControlled: true,
-  builder: (_) => _MealPhotoReview(
-    initial: initial,
-    source: source,
-    picker: picker,
-    lang: lang,
-  ),
+  builder: (context) {
+    final theme = Theme.of(context);
+    // The brand mint has too little contrast against the light sheet and
+    // white button text. Limit the darker action color to the photo review.
+    final colors = theme.brightness == Brightness.light
+        ? theme.colorScheme.copyWith(
+            primary: const Color(0xFF00664F),
+            onPrimary: Colors.white,
+          )
+        : theme.colorScheme;
+    return Theme(
+      data: theme.copyWith(colorScheme: colors),
+      child: _MealPhotoReview(
+        initial: initial,
+        source: source,
+        picker: picker,
+        lang: lang,
+      ),
+    );
+  },
 );
 
 class _MealPhotoReview extends StatefulWidget {
