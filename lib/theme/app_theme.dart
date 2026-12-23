@@ -61,11 +61,11 @@ class AppTheme {
   static const Color champagneMuted = Color(0xFFD4A574);
 
   // ─── Light surfaces (warm cream) ────────────────────
-  static const Color lightScaffold = Color(0xFFFFFAF7);
+  static const Color lightScaffold = Color(0xFFF4F8F6);
   static const Color lightSurface = Color(0xFFFFFFFF);
   static const Color lightSurfaceTint = Color(0xFFF0FAF6);
   static const Color lightSurfaceTint2 = Color(0xFFFFF0E0);
-  static const Color lightNavShelf = Color(0xFFFFFAF7);
+  static const Color lightNavShelf = Color(0xFFF4F8F6);
 
   // ─── Dark surfaces (deep forest — logo dark bg) ─────
   static const Color navy950 = Color(0xFF001A14);
@@ -97,226 +97,290 @@ class AppTheme {
   ];
 
   static List<Color> get lightWelcomeGradient => [
-        lightSurfaceTint,
-        lightSurface,
-        lightSurfaceTint2,
-        const Color(0xFFFFE8D4),
-      ];
+    lightSurfaceTint,
+    lightSurface,
+    lightScaffold,
+    lightSurfaceTint,
+  ];
 
   static List<Color> get darkWelcomeGradient => [
-        navy950,
-        navy900,
-        const Color(0xFF1A1208),
-        navy900,
-      ];
+    navy950,
+    navy900,
+    navy800,
+    navy900,
+  ];
 
   static List<Color> get splashOrbColors => [
-        brandTeal,
-        brandLime,
-        brandOrange,
-        brandOrangeLight,
-        brandGold,
-      ];
+    brandTeal,
+    brandLime,
+    brandOrange,
+    brandOrangeLight,
+    brandGold,
+  ];
 
-  static ThemeData lightTheme = ThemeData(
-    useMaterial3: true,
-    brightness: Brightness.light,
-    fontFamily: fontFamily,
-    fontFamilyFallback: fontFamilyFallback,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: brandTeal,
-      primary: brandTeal,
-      onPrimary: Colors.white,
-      secondary: brandOrange,
-      surface: lightSurface,
-      onSurface: slate900,
+  static const inkTeal = Color(0xFF00664F);
+  static const cardRadius = 20.0;
+  static const fieldRadius = 16.0;
+  static const gutter = 16.0;
+
+  static ThemeData _polish(ThemeData base) {
+    final dark = base.brightness == Brightness.dark;
+    final c = base.colorScheme;
+    final surface = dark ? navy800 : lightSurface;
+    final edge = dark ? navy600 : const Color(0xFFDCE6E2);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(fieldRadius),
+    );
+    final type = base.textTheme;
+    final button = TextStyle(
+      fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
+      fontWeight: FontWeight.w700,
+      fontSize: 15,
+      height: 1.4,
+    );
+    const target = Size(48, 48);
+    return base.copyWith(
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      textTheme: type.copyWith(
+        titleLarge: type.titleLarge?.copyWith(
+          fontWeight: FontWeight.w800,
+          height: 1.28,
+        ),
+        titleMedium: type.titleMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+          height: 1.38,
+        ),
+        titleSmall: type.titleSmall?.copyWith(
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          height: 1.4,
+        ),
+        bodySmall: type.bodySmall?.copyWith(
+          color: dark ? slate300 : slate600,
+          fontSize: 13,
+          height: 1.45,
+        ),
+        bodyMedium: type.bodyMedium?.copyWith(
+          color: dark ? slate200 : slate700,
+          height: 1.48,
+        ),
+      ),
+      focusColor: c.primary.withValues(alpha: .18),
+      dividerTheme: DividerThemeData(color: edge, thickness: 1),
+      cardTheme: CardThemeData(
+        color: surface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(cardRadius),
+          side: BorderSide(color: edge),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: dark ? navy750 : const Color(0xFFF5F8F7),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: gutter,
+          vertical: 15,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(fieldRadius),
+          borderSide: BorderSide(color: edge),
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(fieldRadius),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(fieldRadius),
+          borderSide: BorderSide(color: c.primary, width: 2),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: shape,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        constraints: const BoxConstraints(maxWidth: 700),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: target,
+          backgroundColor: c.primary,
+          foregroundColor: c.onPrimary,
+          elevation: 0,
+          textStyle: button,
+          shape: shape,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: target,
+          shape: shape,
+          textStyle: button,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: target,
+          shape: shape,
+          side: BorderSide(color: dark ? slate500 : const Color(0xFF92B8AD)),
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: c.primary),
+      switchTheme: SwitchThemeData(
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? c.primary : null,
+        ),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? c.onPrimary : null,
+        ),
+      ),
+    );
+  }
+
+  static final ThemeData lightTheme = _polish(
+    ThemeData(
+      useMaterial3: true,
       brightness: Brightness.light,
-    ),
-    scaffoldBackgroundColor: lightScaffold,
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.transparent,
-      foregroundColor: slate800,
-      elevation: 0,
-      centerTitle: false,
-      scrolledUnderElevation: 0,
-    ),
-    cardTheme: CardThemeData(
-      color: lightSurface.withValues(alpha: 0.95),
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(32),
-        side: BorderSide(color: brandOrange.withValues(alpha: 0.12), width: 1.5),
+      fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: brandTeal,
+        primary: inkTeal,
+        onPrimary: Colors.white,
+        secondary: brandOrange,
+        surface: lightSurface,
+        onSurface: slate900,
+        brightness: Brightness.light,
       ),
-    ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: lightSurface.withValues(alpha: 0.94),
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      height: 72,
-      indicatorColor: brandOrange.withValues(alpha: 0.16),
-      labelTextStyle: WidgetStateProperty.all(
-        const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.2),
+      scaffoldBackgroundColor: lightScaffold,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        foregroundColor: slate800,
+        elevation: 0,
+        centerTitle: false,
+        scrolledUnderElevation: 0,
       ),
-      iconTheme: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) {
-          return const IconThemeData(color: brandOrangeDeep, size: 26);
-        }
-        return const IconThemeData(color: slate400, size: 24);
-      }),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: slate100,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(20),
-        borderSide: BorderSide.none,
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: lightSurface.withValues(alpha: 0.94),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        height: 72,
+        indicatorColor: brandOrange.withValues(alpha: 0.16),
+        labelTextStyle: WidgetStateProperty.all(
+          const TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.2,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const IconThemeData(color: brandOrangeDeep, size: 26);
+          }
+          return const IconThemeData(color: slate400, size: 24);
+        }),
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(20),
-        borderSide: BorderSide.none,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(20),
-        borderSide: const BorderSide(color: brandOrange, width: 2),
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: brandOrangeDeep,
         foregroundColor: Colors.white,
-        elevation: 8,
-        shadowColor: brandOrange.withValues(alpha: 0.45),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        textStyle: const TextStyle(fontFamily: fontFamily, fontFamilyFallback: fontFamilyFallback, fontWeight: FontWeight.w800, fontSize: 15, letterSpacing: 0.3),
+        elevation: 6,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
-    ),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: brandOrangeDeep,
-      foregroundColor: Colors.white,
-      elevation: 6,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-    ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: brandOrange),
-    switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) return brandOrangeDeep;
-        return slate300;
-      }),
-      trackColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) return brandOrange.withValues(alpha: 0.35);
-        return slate200;
-      }),
-    ),
-    textTheme: const TextTheme(
-      headlineLarge: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -1.5, color: slate900),
-      headlineMedium: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -1, color: slate900),
-      titleLarge: TextStyle(fontWeight: FontWeight.w800, color: slate900),
-      bodyLarge: TextStyle(fontWeight: FontWeight.w600, color: slate800),
-      bodyMedium: TextStyle(fontWeight: FontWeight.w500, color: slate700),
+      textTheme: const TextTheme(
+        headlineLarge: TextStyle(
+          fontWeight: FontWeight.w900,
+          letterSpacing: -1.5,
+          color: slate900,
+        ),
+        headlineMedium: TextStyle(
+          fontWeight: FontWeight.w900,
+          letterSpacing: -1,
+          color: slate900,
+        ),
+        titleLarge: TextStyle(fontWeight: FontWeight.w800, color: slate900),
+        bodyLarge: TextStyle(fontWeight: FontWeight.w600, color: slate800),
+        bodyMedium: TextStyle(fontWeight: FontWeight.w500, color: slate700),
+      ),
     ),
   );
 
-  static ThemeData darkTheme = ThemeData(
-    useMaterial3: true,
-    brightness: Brightness.dark,
-    fontFamily: fontFamily,
-    fontFamilyFallback: fontFamilyFallback,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: brandTeal,
-      primary: brandGreenLight,
-      onPrimary: navy900,
-      secondary: brandOrange,
-      surface: navy800,
-      onSurface: slate50,
+  static final ThemeData darkTheme = _polish(
+    ThemeData(
+      useMaterial3: true,
       brightness: Brightness.dark,
-    ),
-    scaffoldBackgroundColor: navy900,
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.transparent,
-      foregroundColor: slate50,
-      elevation: 0,
-      centerTitle: false,
-      scrolledUnderElevation: 0,
-    ),
-    cardTheme: CardThemeData(
-      color: navy750.withValues(alpha: 0.75),
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(32),
-        side: BorderSide(color: brandOrange.withValues(alpha: 0.18), width: 1.5),
+      fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: brandTeal,
+        primary: brandGreenLight,
+        onPrimary: navy900,
+        secondary: brandOrange,
+        surface: navy800,
+        onSurface: slate50,
+        brightness: Brightness.dark,
       ),
-    ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: navy850.withValues(alpha: 0.92),
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      height: 72,
-      indicatorColor: brandOrange.withValues(alpha: 0.24),
-      labelTextStyle: WidgetStateProperty.all(
-        const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.2),
+      scaffoldBackgroundColor: navy900,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        foregroundColor: slate50,
+        elevation: 0,
+        centerTitle: false,
+        scrolledUnderElevation: 0,
       ),
-      iconTheme: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) {
-          return const IconThemeData(color: brandOrangeLight, size: 26);
-        }
-        return const IconThemeData(color: slate500, size: 24);
-      }),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: navy750.withValues(alpha: 0.85),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(20),
-        borderSide: BorderSide.none,
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: navy850.withValues(alpha: 0.92),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        height: 72,
+        indicatorColor: brandOrange.withValues(alpha: 0.24),
+        labelTextStyle: WidgetStateProperty.all(
+          const TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.2,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const IconThemeData(color: brandOrangeLight, size: 26);
+          }
+          return const IconThemeData(color: slate500, size: 24);
+        }),
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(20),
-        borderSide: BorderSide.none,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(20),
-        borderSide: const BorderSide(color: brandOrangeLight, width: 2),
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: brandOrangeDeep,
         foregroundColor: Colors.white,
-        elevation: 8,
-        shadowColor: brandOrange.withValues(alpha: 0.4),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        textStyle: const TextStyle(fontFamily: fontFamily, fontFamilyFallback: fontFamilyFallback, fontWeight: FontWeight.w800, fontSize: 15, letterSpacing: 0.3),
+        elevation: 6,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
-    ),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: brandOrangeDeep,
-      foregroundColor: Colors.white,
-      elevation: 6,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-    ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: brandOrangeLight),
-    switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) return brandOrangeLight;
-        return slate600;
-      }),
-      trackColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) return brandOrange.withValues(alpha: 0.4);
-        return navy600;
-      }),
-    ),
-    textTheme: const TextTheme(
-      headlineLarge: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -1.5, color: slate50),
-      headlineMedium: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -1, color: slate50),
-      titleLarge: TextStyle(fontWeight: FontWeight.w800, color: slate50),
-      bodyLarge: TextStyle(fontWeight: FontWeight.w600, color: slate200),
-      bodyMedium: TextStyle(fontWeight: FontWeight.w500, color: slate400),
+      textTheme: const TextTheme(
+        headlineLarge: TextStyle(
+          fontWeight: FontWeight.w900,
+          letterSpacing: -1.5,
+          color: slate50,
+        ),
+        headlineMedium: TextStyle(
+          fontWeight: FontWeight.w900,
+          letterSpacing: -1,
+          color: slate50,
+        ),
+        titleLarge: TextStyle(fontWeight: FontWeight.w800, color: slate50),
+        bodyLarge: TextStyle(fontWeight: FontWeight.w600, color: slate200),
+        bodyMedium: TextStyle(fontWeight: FontWeight.w500, color: slate400),
+      ),
     ),
   );
 }

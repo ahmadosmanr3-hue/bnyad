@@ -252,7 +252,7 @@ class _FoodLogScreenState extends State<FoodLogScreen> {
                                 size: 20,
                                 color: isDark
                                     ? AppTheme.indigoLight
-                                    : AppTheme.indigo,
+                                    : AppTheme.inkTeal,
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -350,7 +350,7 @@ class _FavoritesSheet extends StatelessWidget {
       maxChildSize: 0.92,
       builder: (_, scrollController) {
         return Material(
-          color: isDark ? const Color(0xFF0F172A) : Colors.white,
+          color: isDark ? AppTheme.navy800 : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
           child: Column(
             children: [
@@ -359,9 +359,7 @@ class _FavoritesSheet extends StatelessWidget {
                 width: 48,
                 height: 5,
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF1E293B)
-                      : const Color(0xFFE2E8F0),
+                  color: isDark ? AppTheme.navy750 : const Color(0xFFE2E8F0),
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -488,7 +486,7 @@ class _FavoritesSheet extends StatelessWidget {
                                   Icons.add_circle,
                                   color: isDark
                                       ? AppTheme.indigoLight
-                                      : AppTheme.indigo,
+                                      : AppTheme.inkTeal,
                                 ),
                                 onPressed: () async {
                                   await state.logFromFavorite(f);
@@ -635,11 +633,11 @@ class _FoodSearchSheetState extends State<_FoodSearchSheet> {
       return row.matchesQuery(_search);
     }).toList();
     if (_selectedCategory == '@recent' && _search.trim().isEmpty) {
-      final order = recent.toList();
+      final order = {for (final (i, key) in recent.indexed) key: i};
       filtered.sort(
-        (a, b) => order
-            .indexOf(a.displayFood.canonicalKey)
-            .compareTo(order.indexOf(b.displayFood.canonicalKey)),
+        (a, b) => (order[a.displayFood.canonicalKey] ?? -1).compareTo(
+          order[b.displayFood.canonicalKey] ?? -1,
+        ),
       );
     }
     if (_search.trim().isNotEmpty) {
@@ -655,7 +653,8 @@ class _FoodSearchSheetState extends State<_FoodSearchSheet> {
         return 2;
       }
 
-      filtered.sort((a, b) => score(a).compareTo(score(b)));
+      final ranks = {for (final row in filtered) row: score(row)};
+      filtered.sort((a, b) => ranks[a]!.compareTo(ranks[b]!));
     }
 
     return Padding(
@@ -663,7 +662,7 @@ class _FoodSearchSheetState extends State<_FoodSearchSheet> {
       child: Container(
         height: MediaQuery.of(context).size.height * 0.85,
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF0F172A) : Colors.white,
+          color: isDark ? AppTheme.navy800 : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
         ),
         child: Column(
@@ -673,9 +672,7 @@ class _FoodSearchSheetState extends State<_FoodSearchSheet> {
               width: 48,
               height: 5,
               decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF1E293B)
-                    : const Color(0xFFE2E8F0),
+                color: isDark ? AppTheme.navy750 : const Color(0xFFE2E8F0),
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -785,7 +782,21 @@ class _FoodSearchSheetState extends State<_FoodSearchSheet> {
           controller: _searchController,
           onChanged: (v) => setState(() => _search = v),
           decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.search, color: Color(0xFF94A3B8)),
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: _search.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: switch (t.locale) {
+                      'ar' => 'مسح البحث',
+                      'ku' => 'سڕینەوەی گەڕان',
+                      _ => 'Clear search',
+                    },
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() => _search = '');
+                    },
+                  ),
             hintText: t.searchFood,
           ),
           style: TextStyle(
@@ -794,7 +805,7 @@ class _FoodSearchSheetState extends State<_FoodSearchSheet> {
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 40,
+          height: 32 + MediaQuery.textScalerOf(context).scale(16),
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
@@ -845,7 +856,7 @@ class _FoodSearchSheetState extends State<_FoodSearchSheet> {
             !_selectedCategory!.startsWith('@')) ...[
           const SizedBox(height: 8),
           SizedBox(
-            height: 40,
+            height: 32 + MediaQuery.textScalerOf(context).scale(16),
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
@@ -1066,7 +1077,7 @@ class _FoodSearchSheetState extends State<_FoodSearchSheet> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: isDark
-                        ? const Color(0xFF1E293B).withValues(alpha: 0.5)
+                        ? AppTheme.navy750.withValues(alpha: 0.5)
                         : const Color(0xFFF8FAFC),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
@@ -1131,51 +1142,20 @@ class _FoodSearchSheetState extends State<_FoodSearchSheet> {
     IconData icon,
     bool isDark,
   ) {
-    final isActive = _selectedCategory == category;
-    return GestureDetector(
-      onTap: () => setState(() => _selectedCategory = category),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: isActive
-              ? AppTheme.indigo
-              : (isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9)),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isActive
-                ? AppTheme.indigo
-                : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 14,
-              color: isActive
-                  ? Colors.white
-                  : (isDark
-                        ? const Color(0xFF94A3B8)
-                        : const Color(0xFF64748B)),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: isActive
-                    ? Colors.white
-                    : (isDark
-                          ? const Color(0xFFCBD5E1)
-                          : const Color(0xFF475569)),
-              ),
-            ),
-          ],
-        ),
+    final active = _selectedCategory == category;
+    final colors = Theme.of(context).colorScheme;
+    return ChoiceChip(
+      selected: active,
+      avatar: active ? null : Icon(icon, size: 17),
+      label: Text(label),
+      labelStyle: TextStyle(
+        color: active ? colors.onPrimary : colors.onSurface,
+        fontWeight: FontWeight.w600,
       ),
+      selectedColor: colors.primary,
+      checkmarkColor: colors.onPrimary,
+      showCheckmark: true,
+      onSelected: (_) => setState(() => _selectedCategory = category),
     );
   }
 
@@ -1530,7 +1510,7 @@ class _FoodSearchSheetState extends State<_FoodSearchSheet> {
               color: active
                   ? AppTheme.indigo
                   : (isDark
-                        ? const Color(0xFF1E293B).withValues(alpha: 0.5)
+                        ? AppTheme.navy750.withValues(alpha: 0.5)
                         : const Color(0xFFF8FAFC)),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(

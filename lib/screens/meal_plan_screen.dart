@@ -22,6 +22,7 @@ class MealPlanScreen extends StatefulWidget {
 }
 
 class _MealPlanScreenState extends State<MealPlanScreen> {
+  bool _checkingConsent = false;
   bool _loading = false;
   bool _generatingAllDetails = false;
   String? _error;
@@ -36,7 +37,13 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
   };
 
   Future<void> _generate(AppState state) async {
-    if (!await ensureAiConsent(context, state) || !mounted) return;
+    if (_loading || _checkingConsent) return;
+    _checkingConsent = true;
+    try {
+      if (!await ensureAiConsent(context, state) || !mounted) return;
+    } finally {
+      _checkingConsent = false;
+    }
     if (!state.isOnline) {
       setState(() => _error = state.t.noInternet);
       return;
@@ -440,7 +447,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                       gradient: LinearGradient(
                         colors: _loading
                             ? [AppTheme.slate600, AppTheme.slate700]
-                            : [AppTheme.indigoLight, AppTheme.indigoDark],
+                            : [AppTheme.inkTeal, Color(0xFF087459)],
                       ),
                       boxShadow: _loading
                           ? null
@@ -743,7 +750,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(18),
                     gradient: const LinearGradient(
-                      colors: [AppTheme.indigoLight, AppTheme.indigoDark],
+                      colors: [AppTheme.inkTeal, Color(0xFF087459)],
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -809,7 +816,7 @@ class _MealPlanPremiumShell extends StatelessWidget {
     final outer = isDark
         ? [const Color(0xFF3D4152), const Color(0xFF1C1F2A)]
         : [const Color(0xFFDDD7CE), const Color(0xFFC9C2B6)];
-    final inner = isDark ? const Color(0xFF0E1018) : const Color(0xFFFDFBF7);
+    final inner = isDark ? AppTheme.navy800 : const Color(0xFFFDFBF7);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -1156,13 +1163,12 @@ class _MealCuisineChips extends StatelessWidget {
         onSelected: (v) {
           if (v) state.setMealPlanCuisine(id);
         },
-        selectedColor: AppTheme.indigo,
-        backgroundColor: isDark
-            ? const Color(0xFF1E293B)
-            : const Color(0xFFF1F5F9),
+        selectedColor: AppTheme.inkTeal,
+        checkmarkColor: Colors.white,
+        backgroundColor: isDark ? AppTheme.navy750 : const Color(0xFFF1F5F9),
         side: BorderSide(
           color: selected
-              ? AppTheme.indigo
+              ? AppTheme.inkTeal
               : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
         ),
       );
@@ -1305,7 +1311,7 @@ class _MealCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
-                      color: isDark ? AppTheme.indigoLight : AppTheme.indigo,
+                      color: isDark ? AppTheme.indigoLight : AppTheme.inkTeal,
                     ),
                   ),
                   Text(
@@ -1448,7 +1454,7 @@ class _MealCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: isDark
-                            ? const Color(0xFF1E293B).withValues(alpha: 0.5)
+                            ? AppTheme.navy750.withValues(alpha: 0.5)
                             : const Color(0xFFF1F5F9),
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -1592,7 +1598,7 @@ class _MealCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(18),
                           gradient: const LinearGradient(
-                            colors: [AppTheme.indigoLight, AppTheme.indigoDark],
+                            colors: [AppTheme.inkTeal, Color(0xFF087459)],
                           ),
                           boxShadow: [
                             BoxShadow(
@@ -1694,24 +1700,20 @@ class _MealCard extends StatelessWidget {
   Widget _mealStat(String label, int value, Color color, bool isDark) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(
-          color: isDark
-              ? const Color(0xFF1E293B).withValues(alpha: 0.3)
-              : const Color(0xFFF8FAFC).withValues(alpha: 0.5),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           children: [
             Text(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 9,
+                fontSize: 12,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF64748B),
-                letterSpacing: -0.5,
+                color: isDark ? AppTheme.slate300 : AppTheme.slate600,
               ),
             ),
             const SizedBox(height: 4),
@@ -1720,7 +1722,7 @@ class _MealCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w900,
-                color: color,
+                color: isDark ? Colors.white : AppTheme.slate900,
               ),
             ),
           ],
@@ -1899,6 +1901,7 @@ class _IngredientRecipeSheet extends StatefulWidget {
 
 class _IngredientRecipeSheetState extends State<_IngredientRecipeSheet> {
   final _ctrl = TextEditingController();
+  bool _checkingConsent = false;
   bool _loading = false;
   String? _error;
 
@@ -1911,7 +1914,13 @@ class _IngredientRecipeSheetState extends State<_IngredientRecipeSheet> {
   }
 
   Future<void> _generate() async {
-    if (!await ensureAiConsent(context, widget.state) || !mounted) return;
+    if (_loading || _checkingConsent) return;
+    _checkingConsent = true;
+    try {
+      if (!await ensureAiConsent(context, widget.state) || !mounted) return;
+    } finally {
+      _checkingConsent = false;
+    }
     final text = _ctrl.text.trim();
     if (text.isEmpty) return;
 
@@ -2015,7 +2024,7 @@ class _IngredientRecipeSheetState extends State<_IngredientRecipeSheet> {
     return Container(
       height: MediaQuery.of(context).size.height * 0.85,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : Colors.white,
+        color: isDark ? AppTheme.navy800 : Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
       ),
       child: Column(
@@ -2025,7 +2034,7 @@ class _IngredientRecipeSheetState extends State<_IngredientRecipeSheet> {
             width: 48,
             height: 5,
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+              color: isDark ? AppTheme.navy750 : const Color(0xFFE2E8F0),
               borderRadius: BorderRadius.circular(4),
             ),
           ),
@@ -2061,6 +2070,7 @@ class _IngredientRecipeSheetState extends State<_IngredientRecipeSheet> {
           const SizedBox(height: 16),
           Expanded(
             child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2318,23 +2328,20 @@ class _IngredientRecipeSheetState extends State<_IngredientRecipeSheet> {
   Widget _recipeStat(String label, String value, Color color, bool isDark) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(
-          color: isDark
-              ? const Color(0xFF1E293B).withValues(alpha: 0.3)
-              : const Color(0xFFF8FAFC),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
           children: [
             Text(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 9,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF64748B),
+                color: isDark ? AppTheme.slate300 : AppTheme.slate600,
               ),
             ),
             const SizedBox(height: 2),
@@ -2343,7 +2350,7 @@ class _IngredientRecipeSheetState extends State<_IngredientRecipeSheet> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w900,
-                color: color,
+                color: isDark ? Colors.white : AppTheme.slate900,
               ),
             ),
           ],

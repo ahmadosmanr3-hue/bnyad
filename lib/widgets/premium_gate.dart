@@ -11,7 +11,9 @@ import 'package:nutrify/theme/app_theme.dart';
 /// paywall sheet. Use for AI buttons, locked actions, etc.
 Future<void> guardPremium(BuildContext context, VoidCallback onAllowed) async {
   final state = context.read<AppState>();
-  debugPrint('[Premium Guard check] User has premium features: ${state.hasPremiumFeatures}');
+  debugPrint(
+    '[Premium Guard check] User has premium features: ${state.hasPremiumFeatures}',
+  );
   if (state.hasPremiumFeatures) {
     onAllowed();
     return;
@@ -38,26 +40,24 @@ class PremiumGate extends StatelessWidget {
     String? title,
     String? subtitle,
     required Widget child,
-  }) =>
-      PremiumGate._(
-        variant: _PremiumGateVariant.block,
-        title: title,
-        subtitle: subtitle,
-        child: child,
-      );
+  }) => PremiumGate._(
+    variant: _PremiumGateVariant.block,
+    title: title,
+    subtitle: subtitle,
+    child: child,
+  );
 
   /// Replace [child] entirely with a compact lock card.
   factory PremiumGate.inline({
     String? title,
     String? subtitle,
     required Widget child,
-  }) =>
-      PremiumGate._(
-        variant: _PremiumGateVariant.inline,
-        title: title,
-        subtitle: subtitle,
-        child: child,
-      );
+  }) => PremiumGate._(
+    variant: _PremiumGateVariant.inline,
+    title: title,
+    subtitle: subtitle,
+    child: child,
+  );
 
   final Widget child;
   final _PremiumGateVariant _variant;
@@ -67,7 +67,6 @@ class PremiumGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
-    debugPrint('[PremiumGate build] Checking feature status: hasPremiumFeatures = ${state.hasPremiumFeatures}');
     if (state.hasPremiumFeatures) return child;
 
     final isDark = state.isDark;
@@ -218,8 +217,9 @@ class _BlockLockOverlay extends StatelessWidget {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
             child: Container(
-              color: (isDark ? Colors.black : Colors.white)
-                  .withValues(alpha: 0.55),
+              color: (isDark ? Colors.black : Colors.white).withValues(
+                alpha: 0.55,
+              ),
             ),
           ),
         ),
@@ -324,9 +324,7 @@ class PremiumBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        gradient: const LinearGradient(
-          colors: AppTheme.brandGradient,
-        ),
+        gradient: const LinearGradient(colors: AppTheme.brandGradient),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

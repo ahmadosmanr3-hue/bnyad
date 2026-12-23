@@ -58,10 +58,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final lang = state.lang;
     final items = state.notifications;
 
-    final bg = isDark ? const Color(0xFF0E1018) : const Color(0xFFF7F8FB);
-    final cardColor = isDark ? const Color(0xFF161A24) : Colors.white;
+    final bg = Theme.of(context).scaffoldBackgroundColor;
+    final cardColor = Theme.of(context).colorScheme.surface;
     final title = isDark ? AppTheme.slate50 : AppTheme.slate900;
-    final muted = isDark ? AppTheme.slate400 : AppTheme.slate500;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Scaffold(
       backgroundColor: bg,
@@ -72,22 +72,33 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         elevation: 0,
       ),
       body: items.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.notifications_off_outlined,
-                    size: 48,
-                    color: muted,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    _empty(lang),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: muted,
+          ? RefreshIndicator(
+              onRefresh: state.syncNotifications,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.notifications_off_outlined,
+                            size: 48,
+                            color: muted,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            _empty(lang),
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: muted,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -96,6 +107,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           : RefreshIndicator(
               onRefresh: () => state.syncNotifications(),
               child: ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
                 itemCount: items.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 10),

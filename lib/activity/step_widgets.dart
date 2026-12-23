@@ -622,12 +622,29 @@ class _StepGoalDialogState extends State<_StepGoalDialog> {
     super.dispose();
   }
 
+  void saveGoal() {
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+
+    final value = parseStepGoal(controller.text);
+    if (value == null) {
+      setState(() => invalid = true);
+    } else {
+      Navigator.pop(context, value);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text(widget.strings.text('manual')),
     scrollable: true,
     content: TextField(
       key: const ValueKey('step-goal-input'),
+      textDirection: TextDirection.ltr,
+      textInputAction: TextInputAction.done,
+      onSubmitted: (_) => saveGoal(),
+      onChanged: (_) {
+        if (invalid) setState(() => invalid = false);
+      },
       controller: controller,
       keyboardType: TextInputType.number,
       maxLength: 5,
@@ -647,17 +664,7 @@ class _StepGoalDialogState extends State<_StepGoalDialog> {
         onPressed: () => Navigator.pop(context),
         child: Text(widget.strings.text('cancel')),
       ),
-      TextButton(
-        onPressed: () {
-          final value = parseStepGoal(controller.text);
-          if (value == null) {
-            setState(() => invalid = true);
-          } else {
-            Navigator.pop(context, value);
-          }
-        },
-        child: Text(widget.strings.text('save')),
-      ),
+      TextButton(onPressed: saveGoal, child: Text(widget.strings.text('save'))),
     ],
   );
 }

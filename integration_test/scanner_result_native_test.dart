@@ -125,6 +125,7 @@ void main() {
     expect(find.byType(ScanResultEditor), findsNothing);
     final retry = find.byKey(const ValueKey('retry-meal-analysis'));
     expect(retry, findsOneWidget);
+    await binding.takeScreenshot("${Platform.operatingSystem}-retry-503");
     await tap(tester, retry);
     for (
       var i = 0;

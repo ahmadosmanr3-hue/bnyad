@@ -220,7 +220,7 @@ class SettingsScreen extends StatelessWidget {
                                   fontWeight: FontWeight.w700,
                                   color: isDark
                                       ? AppTheme.indigoLight
-                                      : AppTheme.indigo,
+                                      : AppTheme.inkTeal,
                                 ),
                               ),
                             ),
@@ -355,7 +355,7 @@ class SettingsScreen extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -400,7 +400,7 @@ class SettingsScreen extends StatelessWidget {
             children: [
               Icon(
                 icon,
-                color: isDark ? AppTheme.indigoLight : AppTheme.indigo,
+                color: isDark ? AppTheme.indigoLight : AppTheme.inkTeal,
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -430,44 +430,11 @@ class SettingsScreen extends StatelessWidget {
     AppState state,
     bool isDark,
   ) {
-    final isActive = state.lang == code;
-    return GestureDetector(
-      onTap: () => state.setLang(code),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: isActive
-              ? AppTheme.indigo
-              : (isDark
-                    ? const Color(0xFF1E293B).withValues(alpha: 0.5)
-                    : Colors.white.withValues(alpha: 0.5)),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isActive
-                ? AppTheme.indigo
-                : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
-          ),
-          boxShadow: isActive
-              ? [
-                  BoxShadow(
-                    color: AppTheme.indigo.withValues(alpha: 0.2),
-                    blurRadius: 12,
-                  ),
-                ]
-              : null,
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: isActive
-                ? Colors.white
-                : (isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569)),
-          ),
-        ),
-      ),
+    return _option(
+      context,
+      label,
+      state.lang == code,
+      () => state.setLang(code),
     );
   }
 
@@ -478,45 +445,43 @@ class SettingsScreen extends StatelessWidget {
     AppState state,
     bool isDark,
   ) {
-    final isActive = state.themeMode == code;
-    return GestureDetector(
-      onTap: () => state.setTheme(code),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: isActive
-              ? AppTheme.indigo
-              : (isDark
-                    ? const Color(0xFF1E293B).withValues(alpha: 0.5)
-                    : Colors.white.withValues(alpha: 0.5)),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isActive
-                ? AppTheme.indigo
-                : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
-          ),
-          boxShadow: isActive
-              ? [
-                  BoxShadow(
-                    color: AppTheme.indigo.withValues(alpha: 0.2),
-                    blurRadius: 12,
-                  ),
-                ]
-              : null,
+    return _option(
+      context,
+      label,
+      state.themeMode == code,
+      () => state.setTheme(code),
+    );
+  }
+
+  Widget _option(
+    BuildContext context,
+    String label,
+    bool active,
+    VoidCallback choose,
+  ) {
+    final c = Theme.of(context).colorScheme;
+    return Semantics(
+      selected: active,
+      child: OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(double.infinity, 50),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          foregroundColor: active ? c.onPrimary : c.onSurface,
+          backgroundColor: active ? c.primary : c.surface,
+          side: BorderSide(color: active ? c.primary : c.outlineVariant),
         ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: isActive
-                  ? Colors.white
-                  : (isDark
-                        ? const Color(0xFFCBD5E1)
-                        : const Color(0xFF475569)),
-            ),
-          ),
+        onPressed: () {
+          if (!active) choose();
+        },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (active) ...[
+              const Icon(Icons.check_rounded, size: 18),
+              const SizedBox(width: 6),
+            ],
+            Flexible(child: Text(label, textAlign: TextAlign.center)),
+          ],
         ),
       ),
     );
@@ -684,7 +649,7 @@ class _PremiumStatusCard extends StatelessWidget {
                                   fontWeight: FontWeight.w700,
                                   color: isDark
                                       ? AppTheme.indigoLight
-                                      : AppTheme.indigo,
+                                      : AppTheme.inkTeal,
                                   decoration: TextDecoration.underline,
                                 ),
                               ),
@@ -934,6 +899,7 @@ class _MacrosEditorSheetState extends State<_MacrosEditorSheet> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     setState(() => _saving = true);
     final balanced = rebalanceMacroEdit(
       current: _goalsFromFields(),
@@ -969,7 +935,7 @@ class _MacrosEditorSheetState extends State<_MacrosEditorSheet> {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF0F172A) : Colors.white,
+          color: isDark ? AppTheme.navy800 : Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
         ),
         child: SingleChildScrollView(
@@ -1096,7 +1062,7 @@ class _MacrosEditorSheetState extends State<_MacrosEditorSheet> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: isDark
-            ? const Color(0xFF1E293B).withValues(alpha: 0.4)
+            ? AppTheme.navy750.withValues(alpha: 0.4)
             : const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
@@ -1142,7 +1108,7 @@ class _MacrosEditorSheetState extends State<_MacrosEditorSheet> {
                   horizontal: 8,
                 ),
                 filled: true,
-                fillColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+                fillColor: isDark ? AppTheme.navy800 : Colors.white,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(
@@ -1204,7 +1170,7 @@ class _NotificationsWebInfo extends StatelessWidget {
             Icon(
               Icons.phone_android_outlined,
               size: 22,
-              color: isDark ? AppTheme.indigoLight : AppTheme.indigo,
+              color: isDark ? AppTheme.indigoLight : AppTheme.inkTeal,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -1322,7 +1288,7 @@ class _MealReminderControls extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color: isDark
-                  ? const Color(0xFF1E293B).withValues(alpha: 0.5)
+                  ? AppTheme.navy750.withValues(alpha: 0.5)
                   : const Color(0xFFF1F5F9),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
@@ -1426,7 +1392,7 @@ class _SupplementReminderControls extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color: isDark
-                  ? const Color(0xFF1E293B).withValues(alpha: 0.5)
+                  ? AppTheme.navy750.withValues(alpha: 0.5)
                   : const Color(0xFFF1F5F9),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
@@ -1503,7 +1469,7 @@ class _GuestSignInCard extends StatelessWidget {
             children: [
               Icon(
                 Icons.login_rounded,
-                color: isDark ? AppTheme.indigoLight : AppTheme.indigo,
+                color: isDark ? AppTheme.indigoLight : AppTheme.inkTeal,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1806,36 +1772,13 @@ class _AccountCardState extends State<_AccountCard> {
                         ),
                       ),
                     )
-                  : OutlinedButton.icon(
+                  : TextButton.icon(
                       onPressed: () => _confirmDeleteAccount(context),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.rose,
-                        side: BorderSide(
-                          color: AppTheme.rose.withValues(
-                            alpha: isDark ? 0.5 : 0.4,
-                          ),
-                        ),
-                        backgroundColor: AppTheme.rose.withValues(
-                          alpha: isDark ? 0.08 : 0.04,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.error,
                       ),
-                      icon: const Icon(
-                        Icons.delete_outline_rounded,
-                        size: 18,
-                        color: AppTheme.rose,
-                      ),
-                      label: Text(
-                        t.deleteAccount,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
-                          color: AppTheme.rose,
-                        ),
-                      ),
+                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                      label: Text(t.deleteAccount),
                     ),
             ),
           ],

@@ -253,6 +253,7 @@ class _BodyFatEstimatorScreenState extends State<BodyFatEstimatorScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(t.bodyFatScreenTitle)),
       body: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.all(20),
         children: [
           Text(
@@ -263,7 +264,7 @@ class _BodyFatEstimatorScreenState extends State<BodyFatEstimatorScreen> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFFEF3C7),
+              color: isDark ? AppTheme.navy750 : const Color(0xFFFEF3C7),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: isDark ? AppTheme.slate600 : const Color(0xFFFCD34D),
@@ -299,9 +300,9 @@ class _BodyFatEstimatorScreenState extends State<BodyFatEstimatorScreen> {
             icon: const Icon(Icons.science_outlined, size: 16),
             label: Text(t.medicalSourcesCitations),
             style: OutlinedButton.styleFrom(
-              foregroundColor: isDark ? AppTheme.indigoLight : AppTheme.indigo,
+              foregroundColor: isDark ? AppTheme.indigoLight : AppTheme.inkTeal,
               side: BorderSide(
-                color: isDark ? AppTheme.indigoLight : AppTheme.indigo,
+                color: isDark ? AppTheme.indigoLight : AppTheme.inkTeal,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               shape: RoundedRectangleBorder(
@@ -330,7 +331,7 @@ class _BodyFatEstimatorScreenState extends State<BodyFatEstimatorScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: isDark ? AppTheme.indigoLight : AppTheme.indigo,
+                color: isDark ? AppTheme.indigoLight : AppTheme.inkTeal,
               ),
             ),
             const SizedBox(height: 4),
@@ -339,7 +340,7 @@ class _BodyFatEstimatorScreenState extends State<BodyFatEstimatorScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: isDark ? AppTheme.indigoLight : AppTheme.indigo,
+                color: isDark ? AppTheme.indigoLight : AppTheme.inkTeal,
               ),
             ),
             const SizedBox(height: 12),
@@ -375,7 +376,7 @@ class _BodyFatEstimatorScreenState extends State<BodyFatEstimatorScreen> {
                 label: Text(t.bodyFatCalculateMeasurements),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  backgroundColor: AppTheme.indigo,
+                  backgroundColor: AppTheme.inkTeal,
                 ),
               ),
             ),
@@ -404,7 +405,7 @@ class _BodyFatEstimatorScreenState extends State<BodyFatEstimatorScreen> {
                   label: Text(t.startCamera),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    backgroundColor: AppTheme.indigo,
+                    backgroundColor: AppTheme.inkTeal,
                   ),
                 ),
               ),
@@ -486,7 +487,7 @@ class _BodyFatEstimatorScreenState extends State<BodyFatEstimatorScreen> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: isDark ? AppTheme.indigoLight : AppTheme.indigo,
+                color: isDark ? AppTheme.indigoLight : AppTheme.inkTeal,
               ),
             ),
             const SizedBox(height: 4),
@@ -566,7 +567,7 @@ class _BodyFatEstimatorScreenState extends State<BodyFatEstimatorScreen> {
         labelText: label,
         suffixText: 'cm',
         filled: true,
-        fillColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+        fillColor: isDark ? AppTheme.navy750 : const Color(0xFFF8FAFC),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );

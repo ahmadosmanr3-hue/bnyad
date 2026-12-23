@@ -397,6 +397,10 @@ class _BarcodeScannerPageState extends State<_BarcodeScannerPage> {
                     Expanded(
                       child: TextField(
                         controller: _manualController,
+                        textDirection: TextDirection.ltr,
+                        textInputAction: TextInputAction.search,
+                        onTapOutside: (_) =>
+                            FocusManager.instance.primaryFocus?.unfocus(),
                         keyboardType: TextInputType.number,
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
@@ -685,6 +689,9 @@ class _BarcodeConfirmSheetState extends State<BarcodeConfirmSheet> {
                   Expanded(
                     child: TextField(
                       controller: _quantity,
+                      textInputAction: TextInputAction.done,
+                      onTapOutside: (_) =>
+                          FocusManager.instance.primaryFocus?.unfocus(),
                       textDirection: TextDirection.ltr,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,

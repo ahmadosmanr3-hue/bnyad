@@ -162,6 +162,10 @@ class _BnyadAppState extends State<BnyadApp> with WidgetsBindingObserver {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
+      themeAnimationDuration:
+          MediaQuery.maybeOf(context)?.disableAnimations == true
+          ? Duration.zero
+          : const Duration(milliseconds: 180),
       themeMode: state.isDark ? ThemeMode.dark : ThemeMode.light,
       builder: (context, child) {
         final media = MediaQuery.of(context);
@@ -169,7 +173,7 @@ class _BnyadAppState extends State<BnyadApp> with WidgetsBindingObserver {
           data: media.copyWith(
             textScaler: media.textScaler.clamp(
               minScaleFactor: 0.85,
-              maxScaleFactor: 1.15,
+              maxScaleFactor: 1.4,
             ),
           ),
           child: Directionality(
@@ -280,55 +284,48 @@ class _MainShell extends StatelessWidget {
         ),
       ),
     ];
-    final tabSubtitles = [
-      t.settings,
-      t.foodLog,
-      t.dashboard,
-      t.mealPlan,
-      t.foodScanner,
-    ];
-
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 56,
         surfaceTintColor: Colors.transparent,
         title: Row(
           children: [
-            const AppLogo.icon(size: 28),
+            const AppLogo.icon(size: 36),
             const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  AppBranding.name,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 19,
-                    letterSpacing: -0.6,
-                    color: isDark ? AppTheme.slate50 : AppTheme.slate900,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    AppBranding.name,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 19,
+                      letterSpacing: -0.6,
+                      color: isDark ? AppTheme.slate50 : AppTheme.slate900,
+                    ),
                   ),
-                ),
-                Text(
-                  state.isGuest
-                      ? t.guestMode
-                      : tabSubtitles[state.activeTab.clamp(
-                          0,
-                          tabSubtitles.length - 1,
-                        )],
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 11,
-                    letterSpacing: 0.4,
-                    color: isDark ? AppTheme.slate500 : AppTheme.slate600,
-                  ),
-                ),
-              ],
+                  if (state.isGuest)
+                    Text(
+                      t.guestMode,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 11,
+                        letterSpacing: 0.4,
+                        color: isDark ? AppTheme.slate300 : AppTheme.slate600,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ],
         ),
         actions: [
           IconButton(
+            tooltip: isDark ? t.light : t.dark,
             onPressed: () => state.setTheme(isDark ? 'light' : 'dark'),
             icon: Icon(
               isDark ? Icons.light_mode : Icons.dark_mode,
@@ -339,6 +336,7 @@ class _MainShell extends StatelessWidget {
           if (state.isLoggedIn) ...[
             const SizedBox(width: 4),
             PopupMenuButton(
+              tooltip: t.account,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -373,21 +371,27 @@ class _MainShell extends StatelessWidget {
                   ),
                 ),
               ],
-              child: CircleAvatar(
-                radius: 16,
-                backgroundColor: isDark
-                    ? AppTheme.navy750
-                    : AppTheme.lightSurfaceTint,
-                child: Text(
-                  (state.userDisplayName.isNotEmpty
-                          ? state.userDisplayName
-                          : 'G')
-                      .substring(0, 1)
-                      .toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: isDark ? AppTheme.indigoLight : AppTheme.indigo,
+              child: SizedBox.square(
+                dimension: 48,
+                child: Center(
+                  child: CircleAvatar(
+                    radius: 17,
+                    backgroundColor: isDark
+                        ? AppTheme.navy750
+                        : AppTheme.lightSurfaceTint,
+                    child: Text(
+                      (state.userDisplayName.isNotEmpty
+                              ? state.userDisplayName
+                              : 'G')
+                          .characters
+                          .first
+                          .toUpperCase(),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -441,7 +445,22 @@ class _MainShell extends StatelessWidget {
               ),
             ),
           Expanded(
-            child: IndexedStack(index: state.activeTab, children: screens),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 820),
+                child: IndexedStack(
+                  index: state.activeTab,
+                  children: [
+                    for (final (index, screen) in screens.indexed)
+                      TickerMode(
+                        enabled: index == state.activeTab,
+                        child: screen,
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
       ),

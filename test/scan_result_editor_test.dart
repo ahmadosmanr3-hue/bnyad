@@ -193,6 +193,16 @@ void main() {
             );
             expect(tester.takeException(), isNull);
             final row = find.byKey(const ValueKey('scan-portion-0'));
+            // Compact layouts can lazily build the first component below
+            // the editable summary. Scroll as a user would to reach it.
+            for (var drag = 0; drag < 5 && row.evaluate().isEmpty; drag++) {
+              await tester.drag(
+                find.byType(ListView).first,
+                const Offset(0, -160),
+              );
+              await tester.pumpAndSettle();
+            }
+            expect(row, findsOneWidget);
             await tester.ensureVisible(row);
             await tester.pumpAndSettle();
             await tester.tap(row);

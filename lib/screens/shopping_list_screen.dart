@@ -48,12 +48,18 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
           IconButton(
             tooltip: t.aiShoppingListButton,
             onPressed: () => showAiMealPlanShoppingSheet(context),
-            icon: Icon(Icons.smart_toy_outlined, color: isDark ? AppTheme.indigoLight : AppTheme.indigo),
+            icon: Icon(
+              Icons.smart_toy_outlined,
+              color: isDark ? AppTheme.indigoLight : AppTheme.inkTeal,
+            ),
           ),
           if (items.any((s) => s.checked))
             TextButton(
               onPressed: () => state.clearCheckedShoppingItems(),
-              child: Text(t.clearDone, style: const TextStyle(fontWeight: FontWeight.w700)),
+              child: Text(
+                t.clearDone,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
             ),
         ],
       ),
@@ -66,6 +72,8 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                 Expanded(
                   child: TextField(
                     controller: _controller,
+                    onTapOutside: (_) =>
+                        FocusManager.instance.primaryFocus?.unfocus(),
                     decoration: InputDecoration(
                       hintText: t.itemName,
                       isDense: true,
@@ -85,15 +93,24 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
           Expanded(
             child: items.isEmpty
                 ? Center(
-                    child: Text(
-                      t.shoppingListEmpty,
-                      style: TextStyle(
-                        color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Text(
+                        t.shoppingListEmpty,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     itemCount: items.length,
                     itemBuilder: (_, i) {
                       final s = items[i];
@@ -105,7 +122,10 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                           alignment: Alignment.centerRight,
                           padding: const EdgeInsetsDirectional.only(end: 20),
                           color: AppTheme.rose.withValues(alpha: 0.15),
-                          child: const Icon(Icons.delete_outline, color: AppTheme.rose),
+                          child: const Icon(
+                            Icons.delete_outline,
+                            color: AppTheme.rose,
+                          ),
                         ),
                         child: CheckboxListTile(
                           value: s.checked,
@@ -113,13 +133,19 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                           title: Text(
                             s.name,
                             style: TextStyle(
-                              decoration: s.checked ? TextDecoration.lineThrough : null,
-                              color: isDark ? Colors.white : const Color(0xFF1E293B),
+                              decoration: s.checked
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                              color: isDark
+                                  ? Colors.white
+                                  : const Color(0xFF1E293B),
                             ),
                           ),
                           secondary: Icon(
                             Icons.shopping_bag_outlined,
-                            color: isDark ? AppTheme.indigoLight : AppTheme.indigo,
+                            color: isDark
+                                ? AppTheme.indigoLight
+                                : AppTheme.inkTeal,
                           ),
                         ),
                       );

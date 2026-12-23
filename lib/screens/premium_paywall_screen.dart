@@ -285,7 +285,7 @@ class _PremiumPaywallSheetState extends State<_PremiumPaywallSheet> {
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: isDark
-                              ? const Color(0xFF1E293B)
+                              ? AppTheme.navy750
                               : const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
@@ -404,143 +404,153 @@ class _PremiumPaywallSheetState extends State<_PremiumPaywallSheet> {
     required bool isDark,
   }) {
     final isSelected = _selectedProductId == productId;
-    final primaryColor = AppTheme.indigo;
+    final primaryColor = Theme.of(context).colorScheme.primary;
 
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedProductId = productId;
-        });
-      },
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: isSelected
-              ? primaryColor.withValues(alpha: isDark ? 0.08 : 0.04)
-              : (isDark
-                    ? const Color(0xFF1E293B).withValues(alpha: 0.4)
-                    : const Color(0xFFF8FAFC)),
-          border: Border.all(
+    return Semantics(
+      selected: isSelected,
+      button: true,
+      inMutuallyExclusiveGroup: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: _loading
+            ? null
+            : () {
+                setState(() {
+                  _selectedProductId = productId;
+                });
+              },
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
             color: isSelected
-                ? primaryColor
-                : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
-            width: isSelected ? 2.5 : 1,
+                ? primaryColor.withValues(alpha: isDark ? 0.08 : 0.04)
+                : (isDark
+                      ? AppTheme.navy750.withValues(alpha: 0.4)
+                      : const Color(0xFFF8FAFC)),
+            border: Border.all(
+              color: isSelected
+                  ? primaryColor
+                  : (isDark
+                        ? const Color(0xFF334155)
+                        : const Color(0xFFE2E8F0)),
+              width: isSelected ? 2.5 : 1,
+            ),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: primaryColor.withValues(alpha: 0.15),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: primaryColor.withValues(alpha: 0.15),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
-        ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (badge != null) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppTheme.indigo, AppTheme.violet],
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (badge != null) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
                             ),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            badge,
-                            style: const TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                              letterSpacing: 0.5,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [AppTheme.indigo, AppTheme.violet],
+                              ),
+                              borderRadius: BorderRadius.circular(8),
                             ),
+                            child: Text(
+                              badge,
+                              style: const TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF1E293B),
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 4),
+                        Text(
+                          description,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: isDark
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF64748B),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ],
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: isDark
-                              ? Colors.white
-                              : const Color(0xFF1E293B),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        description,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: isDark
-                              ? const Color(0xFF94A3B8)
-                              : const Color(0xFF64748B),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        price,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          color: isSelected
-                              ? (isDark
-                                    ? AppTheme.indigoLight
-                                    : AppTheme.indigo)
-                              : (isDark
-                                    ? Colors.white
-                                    : const Color(0xFF1E293B)),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          price,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: isSelected
+                                ? (isDark
+                                      ? AppTheme.indigoLight
+                                      : AppTheme.inkTeal)
+                                : (isDark
+                                      ? Colors.white
+                                      : const Color(0xFF1E293B)),
+                          ),
                         ),
-                      ),
-                      Text(
-                        period,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: isDark
-                              ? const Color(0xFF64748B)
-                              : const Color(0xFF94A3B8),
-                          fontWeight: FontWeight.w600,
+                        Text(
+                          period,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: isDark
+                                ? const Color(0xFF64748B)
+                                : const Color(0xFF94A3B8),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-            Positioned(
-              top: -6,
-              right: -6,
-              child: isSelected
-                  ? Icon(
-                      Icons.check_circle_rounded,
-                      size: 20,
-                      color: isDark ? AppTheme.indigoLight : AppTheme.indigo,
-                    )
-                  : const SizedBox(),
-            ),
-          ],
+                ],
+              ),
+              Positioned(
+                top: -6,
+                right: -6,
+                child: isSelected
+                    ? Icon(
+                        Icons.check_circle_rounded,
+                        size: 20,
+                        color: isDark ? AppTheme.indigoLight : AppTheme.inkTeal,
+                      )
+                    : const SizedBox(),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -747,7 +757,7 @@ class _ActivateButton extends StatelessWidget {
             : t.premiumActivate,
       ),
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppTheme.indigo,
+        backgroundColor: AppTheme.inkTeal,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(vertical: 18),
         textStyle: const TextStyle(

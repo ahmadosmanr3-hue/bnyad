@@ -19,7 +19,6 @@ import 'package:nutrify/utils/micro_display.dart';
 import 'package:nutrify/utils/micro_nutrient_calculator.dart';
 import 'package:nutrify/navigation/main_shell_tabs.dart';
 import 'package:nutrify/theme/app_theme.dart';
-import 'package:nutrify/utils/responsive.dart';
 import 'package:nutrify/widgets/premium_gate.dart';
 import 'package:nutrify/screens/premium_paywall_screen.dart';
 
@@ -36,52 +35,8 @@ class _PremiumFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final outer = isDark
-        ? [const Color(0xFF3D4152), const Color(0xFF1C1F2A)]
-        : [const Color(0xFFDDD7CE), const Color(0xFFC9C2B6)];
-    final inner = isDark ? const Color(0xFF0E1018) : const Color(0xFFFDFBF7);
-
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: isDark
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.5),
-                  blurRadius: 40,
-                  offset: const Offset(0, 20),
-                ),
-              ]
-            : [
-                BoxShadow(
-                  color: const Color(0xFF5C5348).withValues(alpha: 0.08),
-                  blurRadius: 32,
-                  offset: const Offset(0, 16),
-                ),
-              ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: outer,
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(1),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(27),
-              child: ColoredBox(
-                color: inner,
-                child: Padding(padding: padding, child: child),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return Card(
+      child: Padding(padding: padding, child: child),
     );
   }
 }
@@ -142,7 +97,7 @@ class _NotificationBell extends StatelessWidget {
   }
 }
 
-class _AnimatedNutritionCard extends StatefulWidget {
+class _NutritionCard extends StatelessWidget {
   final bool isDark;
   final Color titleColor;
   final Color muted;
@@ -157,7 +112,7 @@ class _AnimatedNutritionCard extends StatefulWidget {
   final int proteinGoal;
   final int fatGoal;
 
-  const _AnimatedNutritionCard({
+  const _NutritionCard({
     super.key,
     required this.isDark,
     required this.titleColor,
@@ -175,575 +130,198 @@ class _AnimatedNutritionCard extends StatefulWidget {
   });
 
   @override
-  State<_AnimatedNutritionCard> createState() => _AnimatedNutritionCardState();
-}
-
-class _AnimatedNutritionCardState extends State<_AnimatedNutritionCard>
-    with TickerProviderStateMixin {
-  late final AnimationController _motion;
-  late final AnimationController _ringLoop;
-  late final List<Animation<double>> _macroStagger;
-
-  @override
-  void initState() {
-    super.initState();
-    _ringLoop = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 4),
-    )..repeat();
-    _motion = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    );
-    _macroStagger = List.generate(3, (i) {
-      final s = (0.22 + i * 0.11).clamp(0.0, 1.0);
-      final e = (s + 0.28).clamp(0.0, 1.0);
-      if (e <= s) return const AlwaysStoppedAnimation<double>(1);
-      return CurvedAnimation(
-        parent: _motion,
-        curve: Interval(s, e, curve: Curves.easeOutCubic),
-      );
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _motion.forward();
-    });
-  }
-
-  @override
-  void dispose() {
-    _motion.dispose();
-    _ringLoop.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final w = widget;
-    final calorieHead = CurvedAnimation(
-      parent: _motion,
-      curve: const Interval(0.0, 0.38, curve: Curves.easeOutCubic),
-    );
-    final macroTitle = CurvedAnimation(
-      parent: _motion,
-      curve: const Interval(0.12, 0.45, curve: Curves.easeOut),
-    );
-
+    final colors = Theme.of(context).colorScheme;
+    final state = context.watch<AppState>();
+    final macros = [
+      (t.protein as String, protein, proteinGoal, colors.primary),
+      (
+        t.carbs as String,
+        carbs,
+        carbGoal,
+        isDark ? AppTheme.brandGold : const Color(0xFFB76512),
+      ),
+      (
+        t.fat as String,
+        fat,
+        fatGoal,
+        isDark ? const Color(0xFFB8B4FF) : const Color(0xFF7163BD),
+      ),
+    ];
     return _PremiumFrame(
-      isDark: w.isDark,
-      padding: const EdgeInsets.fromLTRB(18, 22, 18, 20),
+      isDark: isDark,
+      padding: const EdgeInsets.all(16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AnimatedBuilder(
-            animation: calorieHead,
-            builder: (_, _) {
-              return Opacity(
-                opacity: calorieHead.value,
-                child: Transform.translate(
-                  offset: Offset(0, 14 * (1 - calorieHead.value)),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            w.t.calories.toUpperCase(),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 2.4,
-                              color: w.muted,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          GestureDetector(
-                            onTap: () => showMedicalCitationsModal(context),
-                            child: Padding(
-                              padding: const EdgeInsets.all(4),
-                              child: Icon(
-                                Icons.info_outline_rounded,
-                                size: 14,
-                                color: w.muted.withValues(alpha: 0.8),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                      Center(
-                        child: SizedBox(
-                          width: 192,
-                          height: 192,
-                          child: TweenAnimationBuilder<double>(
-                            key: ValueKey(
-                              'ring-${w.caloriesConsumed}-${w.caloriesGoal}',
-                            ),
-                            duration: const Duration(milliseconds: 1300),
-                            curve: Curves.easeOutCubic,
-                            tween: Tween<double>(begin: 0, end: w.percentage),
-                            builder: (_, ringPct, child) {
-                              return AnimatedBuilder(
-                                animation: _ringLoop,
-                                builder: (_, _) {
-                                  return CustomPaint(
-                                    painter: _CalorieRingPainter(
-                                      percentage: ringPct,
-                                      isDark: w.isDark,
-                                      pulse: _ringLoop.value,
-                                    ),
-                                    child: child,
-                                  );
-                                },
-                              );
-                            },
-                            child: Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  TweenAnimationBuilder<int>(
-                                    key: ValueKey(
-                                      'calkcal-${w.caloriesConsumed}',
-                                    ),
-                                    duration: const Duration(
-                                      milliseconds: 1200,
-                                    ),
-                                    curve: Curves.easeOutCubic,
-                                    tween: IntTween(
-                                      begin: 0,
-                                      end: w.caloriesConsumed,
-                                    ),
-                                    builder: (_, v, _) {
-                                      return scaleDownText(
-                                        '$v',
-                                        style: TextStyle(
-                                          fontSize: 36,
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: -1.5,
-                                          color: w.titleColor,
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                  const SizedBox(height: 2),
-                                  scaleDownText(
-                                    '${w.t.get('ofTotal').replaceAll('{total}', ltrFragment('${w.caloriesGoal}'))} ${w.t.kcal}',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: 0.2,
-                                      color: w.muted,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      TweenAnimationBuilder<double>(
-                        key: ValueKey(
-                          'calpct-${w.caloriesConsumed}-${w.caloriesGoal}',
-                        ),
-                        duration: const Duration(milliseconds: 1100),
-                        curve: Curves.easeOutCubic,
-                        tween: Tween<double>(begin: 0, end: w.percentage),
-                        builder: (_, calPct, _) {
-                          return Center(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(999),
-                                color: w.isDark
-                                    ? AppTheme.indigo.withValues(alpha: 0.18)
-                                    : AppTheme.indigo.withValues(alpha: 0.1),
-                                border: Border.all(
-                                  color: AppTheme.indigo.withValues(
-                                    alpha: w.isDark ? 0.35 : 0.22,
-                                  ),
-                                ),
-                              ),
-                              child: Text(
-                                '${(calPct * 100).round()}%',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.2,
-                                  color: w.isDark
-                                      ? AppTheme.indigoLight
-                                      : AppTheme.indigoDark,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 16),
-          Consumer<AppState>(
-            builder: (context, state, _) => DailyActivityWidget(
-              tracker: state.steps,
-              locale: state.lang,
-              isDark: state.isDark,
-              onTap: () => openStepDetails(
-                context,
-                state.steps,
-                state.lang,
-                state.isDark,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 18),
-            child: AnimatedBuilder(
-              animation: _motion,
-              builder: (_, _) {
-                final t = CurvedAnimation(
-                  parent: _motion,
-                  curve: const Interval(0.2, 0.5, curve: Curves.easeOut),
-                );
-                return Opacity(
-                  opacity: t.value,
-                  child: Divider(
-                    height: 1,
-                    thickness: 1,
-                    color: w.isDark
-                        ? AppTheme.slate800.withValues(alpha: 0.85)
-                        : AppTheme.slate200,
-                  ),
-                );
-              },
-            ),
-          ),
-          AnimatedBuilder(
-            animation: macroTitle,
-            builder: (_, _) {
-              return Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Opacity(
-                  opacity: macroTitle.value,
-                  child: Transform.translate(
-                    offset: Offset(8 * (1 - macroTitle.value), 0),
-                    child: Text(
-                      w.t.macronutrients.toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 2.4,
-                        color: w.muted,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 14),
           Row(
-            key: const ValueKey('dashboard-macros'),
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: AnimatedBuilder(
-                  animation: _macroStagger[0],
-                  builder: (_, _) => _MacroOrbCard(
-                    animation: _macroStagger[0],
-                    ringPulse: _ringLoop,
-                    label: w.t.protein,
-                    current: w.protein,
-                    goal: w.proteinGoal,
-                    unit: w.t.grams,
-                    isDark: w.isDark,
-                    icon: Icons.bolt_rounded,
-                    colors: const [Color(0xFF6EE7B7), AppTheme.emeraldDeep],
-                  ),
+                child: Text(
+                  t.calories,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AnimatedBuilder(
-                  animation: _macroStagger[1],
-                  builder: (_, _) => _MacroOrbCard(
-                    animation: _macroStagger[1],
-                    ringPulse: _ringLoop,
-                    label: w.t.carbs,
-                    current: w.carbs,
-                    goal: w.carbGoal,
-                    unit: w.t.grams,
-                    isDark: w.isDark,
-                    icon: Icons.grain_rounded,
-                    colors: const [Color(0xFFFCD34D), AppTheme.amberDeep],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AnimatedBuilder(
-                  animation: _macroStagger[2],
-                  builder: (_, _) => _MacroOrbCard(
-                    animation: _macroStagger[2],
-                    ringPulse: _ringLoop,
-                    label: w.t.fat,
-                    current: w.fat,
-                    goal: w.fatGoal,
-                    unit: w.t.grams,
-                    isDark: w.isDark,
-                    icon: Icons.water_drop_rounded,
-                    colors: const [AppTheme.roseSoft, AppTheme.rose],
-                  ),
-                ),
+              IconButton(
+                tooltip: t.medicalSourcesCitations,
+                onPressed: () => showMedicalCitationsModal(context),
+                icon: const Icon(Icons.info_outline, size: 21),
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MacroOrbCard extends StatelessWidget {
-  final Animation<double> animation;
-  final Animation<double> ringPulse;
-  final String label;
-  final int current;
-  final int goal;
-  final String unit;
-  final bool isDark;
-  final IconData icon;
-  final List<Color> colors;
-
-  const _MacroOrbCard({
-    required this.animation,
-    required this.ringPulse,
-    required this.label,
-    required this.current,
-    required this.goal,
-    required this.unit,
-    required this.isDark,
-    required this.icon,
-    required this.colors,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final pct = goal > 0 ? (current / goal).clamp(0.0, 1.0) : 0.0;
-    final titleColor = isDark ? AppTheme.slate50 : AppTheme.slate900;
-    final muted = isDark ? AppTheme.slate500 : AppTheme.slate600;
-    final scale = 0.86 + 0.14 * animation.value;
-    final y = 22 * (1 - animation.value);
-
-    return Transform.translate(
-      offset: Offset(0, y),
-      child: Transform.scale(
-        scale: scale,
-        child: Opacity(
-          opacity: animation.value.clamp(0.0, 1.0),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(6, 12, 6, 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: isDark
-                    ? [
-                        colors.last.withValues(alpha: 0.2),
-                        colors.first.withValues(alpha: 0.06),
-                      ]
-                    : [
-                        colors.first.withValues(alpha: 0.22),
-                        Colors.white.withValues(alpha: 0.35),
-                      ],
-              ),
-              border: Border.all(
-                color: colors.last.withValues(alpha: isDark ? 0.35 : 0.28),
-              ),
-              boxShadow: isDark
-                  ? [
-                      BoxShadow(
-                        color: colors.last.withValues(alpha: 0.12),
-                        blurRadius: 14,
-                        spreadRadius: 0,
-                        offset: const Offset(0, 6),
-                      ),
-                    ]
-                  : [
-                      BoxShadow(
-                        color: colors.last.withValues(alpha: 0.14),
-                        blurRadius: 12,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-            ),
-            child: Column(
-              children: [
-                SizedBox(
-                  width: 88,
-                  height: 88,
-                  child: TweenAnimationBuilder<double>(
-                    key: ValueKey('macro-$label-$current-$goal'),
-                    duration: const Duration(milliseconds: 1000),
-                    curve: Curves.easeOutCubic,
-                    tween: Tween<double>(begin: 0, end: pct),
-                    builder: (_, animatedPct, _) {
-                      return AnimatedBuilder(
-                        animation: ringPulse,
-                        builder: (_, _) {
-                          return CustomPaint(
-                            painter: _MacroDonutPainter(
-                              percentage: animatedPct,
-                              isDark: isDark,
-                              colors: colors,
-                              pulse: ringPulse.value,
-                            ),
-                            child: Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    '$current',
-                                    textDirection: TextDirection.ltr,
-                                    style: TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w800,
-                                      color: titleColor,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                                  Text(
-                                    '/$goal',
-                                    // Keep the slash before the target, independent
-                                    // of the surrounding localized card direction.
-                                    textDirection: TextDirection.ltr,
-                                    style: TextStyle(
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w700,
-                                      color: muted,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(icon, size: 13, color: colors.last),
-                    const SizedBox(width: 4),
-                    Flexible(
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 7,
+                      children: [
+                        Text(
+                          '$caloriesConsumed',
+                          textDirection: TextDirection.ltr,
+                          style: TextStyle(
+                            fontSize: 36,
+                            height: 1.18,
+                            fontWeight: FontWeight.w800,
+                            color: titleColor,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        Text(
+                          t.kcal,
+                          style: TextStyle(
+                            color: muted,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      "${t.get('ofTotal').replaceAll('{total}', ltrFragment('$caloriesGoal'))} ${t.kcal}",
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              SizedBox.square(
+                dimension: 84,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned.fill(
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: CircularProgressIndicator(
+                          value: percentage,
+                          strokeWidth: 8,
+                          strokeCap: StrokeCap.round,
+                          backgroundColor: colors.primary.withValues(
+                            alpha: .13,
+                          ),
+                          semanticsLabel: t.calories,
+                        ),
+                      ),
+                    ),
+                    ExcludeSemantics(
                       child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
+                        '${(percentage * 100).round()}%',
+                        textDirection: TextDirection.ltr,
                         style: TextStyle(
-                          fontSize: 11,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 0.2,
-                          color: titleColor,
+                          color: colors.primary,
+                          fontSize: 16,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  unit,
-                  style: TextStyle(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w600,
-                    color: muted,
+              ),
+            ],
+          ),
+          const Divider(height: 32),
+          Row(
+            key: const ValueKey('dashboard-macros'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (index, (label, current, goal, color))
+                  in macros.indexed) ...[
+                if (index != 0) const SizedBox(width: 12),
+                Expanded(
+                  child: Semantics(
+                    key: ValueKey('macro-$label-$current-$goal'),
+                    container: true,
+                    label:
+                        '$label ${ltrFragment("$current / $goal")} ${t.grams}',
+                    excludeSemantics: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          label,
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                        const SizedBox(height: 5),
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.end,
+                          textDirection: TextDirection.ltr,
+                          alignment: state.isRTL
+                              ? WrapAlignment.end
+                              : WrapAlignment.start,
+                          children: [
+                            Text(
+                              '$current',
+                              textDirection: TextDirection.ltr,
+                              style: TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.w800,
+                                color: titleColor,
+                              ),
+                            ),
+                            Text(
+                              '/$goal',
+                              textDirection: TextDirection.ltr,
+                              style: TextStyle(fontSize: 13, color: muted),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          t.grams,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 8),
+                        LinearProgressIndicator(
+                          value: goal > 0
+                              ? (current / goal).clamp(0.0, 1.0)
+                              : 0,
+                          color: color,
+                          backgroundColor: color.withValues(alpha: .13),
+                          minHeight: 6,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
-            ),
+            ],
           ),
-        ),
+          const SizedBox(height: 20),
+          DailyActivityWidget(
+            tracker: state.steps,
+            locale: state.lang,
+            isDark: isDark,
+            onTap: () =>
+                openStepDetails(context, state.steps, state.lang, isDark),
+          ),
+        ],
       ),
     );
   }
-}
-
-class _MacroDonutPainter extends CustomPainter {
-  final double percentage;
-  final bool isDark;
-  final List<Color> colors;
-  final double pulse;
-
-  _MacroDonutPainter({
-    required this.percentage,
-    required this.isDark,
-    required this.colors,
-    this.pulse = 0,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 10;
-    const strokeWidth = 8.0;
-    final rect = Rect.fromCircle(center: center, radius: radius);
-    const startAngle = -pi / 2;
-
-    final bgPaint = Paint()
-      ..color = isDark ? AppTheme.navy750 : const Color(0xFFE0F5EC)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round
-      ..isAntiAlias = true;
-    canvas.drawCircle(center, radius, bgPaint);
-
-    if (percentage <= 0) return;
-
-    final sweep = 2 * pi * percentage;
-
-    _paintSmoothProgressArc(
-      canvas: canvas,
-      rect: rect,
-      startAngle: startAngle,
-      sweep: sweep,
-      colors: colors.length >= 2
-          ? [colors.first, colors.last]
-          : [colors.first, colors.first],
-      strokeWidth: strokeWidth,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _MacroDonutPainter old) =>
-      old.percentage != percentage ||
-      old.isDark != isDark ||
-      old.colors != colors ||
-      old.pulse != pulse;
 }
 
 class DashboardScreen extends StatelessWidget {
@@ -763,7 +341,7 @@ class DashboardScreen extends StatelessWidget {
       context,
     ).formatMediumDate(DateTime.now());
     final titleColor = isDark ? AppTheme.slate50 : AppTheme.slate900;
-    final muted = isDark ? AppTheme.slate500 : AppTheme.slate500;
+    final muted = isDark ? AppTheme.slate300 : AppTheme.slate600;
     final displayName = state.userDisplayName;
     final welcomeText = displayName.isNotEmpty
         ? t.welcomeName.replaceAll('{name}', displayName)
@@ -790,9 +368,7 @@ class DashboardScreen extends StatelessWidget {
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.4,
-                          color: AppTheme.indigo.withValues(
-                            alpha: isDark ? 0.95 : 0.9,
-                          ),
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -850,6 +426,28 @@ class DashboardScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
+          _NutritionCard(
+            key: ValueKey(
+              'nutrition-goals-${state.goals?.calories}-${state.goals?.protein}-'
+              '${state.goals?.carbs}-${state.goals?.fat}',
+            ),
+            isDark: isDark,
+            titleColor: titleColor,
+            muted: muted,
+            t: t,
+            caloriesConsumed: caloriesConsumed,
+            caloriesGoal: caloriesGoal,
+            percentage: percentage,
+            carbs: stats['carbs'] ?? 0,
+            protein: stats['protein'] ?? 0,
+            fat: stats['fat'] ?? 0,
+            carbGoal: state.goals?.carbs ?? 250,
+            proteinGoal: state.goals?.protein ?? 120,
+            fatGoal: state.goals?.fat ?? 70,
+          ),
+
+          const SizedBox(height: 18),
+
           Row(
             children: [
               Expanded(
@@ -903,28 +501,6 @@ class DashboardScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-
-          _AnimatedNutritionCard(
-            key: ValueKey(
-              'nutrition-goals-${state.goals?.calories}-${state.goals?.protein}-'
-              '${state.goals?.carbs}-${state.goals?.fat}',
-            ),
-            isDark: isDark,
-            titleColor: titleColor,
-            muted: muted,
-            t: t,
-            caloriesConsumed: caloriesConsumed,
-            caloriesGoal: caloriesGoal,
-            percentage: percentage,
-            carbs: stats['carbs'] ?? 0,
-            protein: stats['protein'] ?? 0,
-            fat: stats['fat'] ?? 0,
-            carbGoal: state.goals?.carbs ?? 250,
-            proteinGoal: state.goals?.protein ?? 120,
-            fatGoal: state.goals?.fat ?? 70,
-          ),
-
-          const SizedBox(height: 18),
 
           TodaysMealsSection(state: state, isDark: isDark),
 
@@ -1529,7 +1105,7 @@ class TodaysMealsSection extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+        backgroundColor: isDark ? AppTheme.navy800 : Colors.white,
         title: Text(state.t.foodLog),
         scrollable: true,
         content: Column(
@@ -1566,7 +1142,7 @@ class TodaysMealsSection extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+        backgroundColor: isDark ? AppTheme.navy800 : Colors.white,
         title: Text(
           t.removeLoggedTitle,
           style: TextStyle(color: isDark ? Colors.white : AppTheme.slate900),
@@ -1954,7 +1530,7 @@ class _VitaminSheetState extends State<_VitaminSheet>
     return Container(
       height: MediaQuery.of(context).size.height * 0.78,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : Colors.white,
+        color: isDark ? AppTheme.navy800 : Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
       ),
       child: Column(
@@ -2658,97 +2234,4 @@ class _DashboardShortcutTile extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Solid progress arc with a smooth linear gradient (no sweep-gradient seam).
-void _paintSmoothProgressArc({
-  required Canvas canvas,
-  required Rect rect,
-  required double startAngle,
-  required double sweep,
-  required List<Color> colors,
-  required double strokeWidth,
-}) {
-  if (sweep <= 0) return;
-
-  final center = rect.center;
-  final radius = rect.width / 2;
-  final start = Offset(
-    center.dx + radius * cos(startAngle),
-    center.dy + radius * sin(startAngle),
-  );
-  final end = Offset(
-    center.dx + radius * cos(startAngle + sweep),
-    center.dy + radius * sin(startAngle + sweep),
-  );
-
-  Alignment toAlignment(Offset point) => Alignment(
-    ((point.dx - center.dx) / (rect.width / 2)).clamp(-1.0, 1.0),
-    ((point.dy - center.dy) / (rect.height / 2)).clamp(-1.0, 1.0),
-  );
-
-  final paint = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = strokeWidth
-    ..strokeCap = StrokeCap.round
-    ..isAntiAlias = true
-    ..shader = LinearGradient(
-      colors: colors.length >= 2 ? colors : [colors.first, colors.first],
-      begin: toAlignment(start),
-      end: toAlignment(end),
-    ).createShader(rect);
-
-  canvas.drawArc(rect, startAngle, sweep, false, paint);
-}
-
-class _CalorieRingPainter extends CustomPainter {
-  final double percentage;
-  final bool isDark;
-  final double pulse;
-
-  _CalorieRingPainter({
-    required this.percentage,
-    required this.isDark,
-    this.pulse = 0,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 14;
-    const strokeWidth = 11.0;
-    final rect = Rect.fromCircle(center: center, radius: radius);
-    const startAngle = -pi / 2;
-
-    final bgPaint = Paint()
-      ..color = isDark ? const Color(0xFF252836) : const Color(0xFFE8E4DD)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round
-      ..isAntiAlias = true;
-    canvas.drawCircle(center, radius, bgPaint);
-
-    if (percentage <= 0) return;
-
-    final sweep = 2 * pi * percentage;
-
-    _paintSmoothProgressArc(
-      canvas: canvas,
-      rect: rect,
-      startAngle: startAngle,
-      sweep: sweep,
-      colors: const [
-        AppTheme.brandOrange,
-        AppTheme.brandGold,
-        AppTheme.brandOrangeDeep,
-      ],
-      strokeWidth: strokeWidth,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _CalorieRingPainter old) =>
-      old.percentage != percentage ||
-      old.isDark != isDark ||
-      old.pulse != pulse;
 }

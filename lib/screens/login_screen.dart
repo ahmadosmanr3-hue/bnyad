@@ -355,15 +355,16 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.all(16),
             child: Container(
               constraints: const BoxConstraints(maxWidth: 400),
-              padding: const EdgeInsets.all(32),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: isDark
                     ? AppTheme.navy800.withValues(alpha: 0.55)
                     : Colors.white.withValues(alpha: 0.9),
-                borderRadius: BorderRadius.circular(40),
+                borderRadius: BorderRadius.circular(26),
                 border: Border.all(
                   color: isDark
                       ? AppTheme.brandOrange.withValues(alpha: 0.18)
@@ -393,10 +394,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         icon: const Icon(Icons.arrow_back_rounded),
                       ),
                     ),
-                  const AppBrandHeader(
-                    logoSize: 100,
-                    titleSize: 32,
-                    spacing: 16,
+                  AppBrandHeader(
+                    logoSize: MediaQuery.viewInsetsOf(context).bottom > 0
+                        ? 44
+                        : 76,
+                    titleSize: 28,
+                    spacing: 8,
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -441,14 +444,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 4,
                     children: [
-                      _langButton('EN', 'en', state),
-                      const SizedBox(width: 16),
-                      _langButton('AR', 'ar', state),
-                      const SizedBox(width: 16),
-                      _langButton('KU', 'ku', state),
+                      _langButton('English', 'en', state),
+                      _langButton('العربية', 'ar', state),
+                      _langButton('کوردی', 'ku', state),
                     ],
                   ),
                 ],
@@ -871,6 +873,8 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 16),
         TextField(
           controller: _otpController,
+          textDirection: TextDirection.ltr,
+          autofillHints: const [AutofillHints.oneTimeCode],
           focusNode: _otpFocus,
           keyboardType: TextInputType.number,
           textInputAction: TextInputAction.done,
@@ -884,7 +888,7 @@ class _LoginScreenState extends State<LoginScreen> {
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.w800,
-            letterSpacing: 12,
+            letterSpacing: 7,
             color: isDark ? Colors.white : const Color(0xFF1E293B),
           ),
           decoration: InputDecoration(
@@ -892,7 +896,7 @@ class _LoginScreenState extends State<LoginScreen> {
             counterText: '',
             filled: true,
             fillColor: isDark
-                ? const Color(0xFF1E293B).withValues(alpha: 0.5)
+                ? AppTheme.navy750.withValues(alpha: 0.5)
                 : const Color(0xFFF8FAFC),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(20),
@@ -1093,7 +1097,7 @@ class _LoginScreenState extends State<LoginScreen> {
         hintText: t.phoneNumberHint,
         filled: true,
         fillColor: isDark
-            ? const Color(0xFF1E293B).withValues(alpha: 0.5)
+            ? AppTheme.navy750.withValues(alpha: 0.5)
             : const Color(0xFFF8FAFC),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
@@ -1125,7 +1129,7 @@ class _LoginScreenState extends State<LoginScreen> {
       suffixIcon: suffix,
       filled: true,
       fillColor: isDark
-          ? const Color(0xFF1E293B).withValues(alpha: 0.5)
+          ? AppTheme.navy750.withValues(alpha: 0.5)
           : const Color(0xFFF8FAFC),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(20),
@@ -1136,19 +1140,23 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _langButton(String label, String code, AppState state) {
-    final isActive = state.lang == code;
-    return GestureDetector(
-      onTap: () => state.setLang(code),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w900,
-          color: isActive
-              ? AppTheme.brandOrangeDeep
-              : (state.isDark
-                    ? const Color(0xFF475569)
-                    : const Color(0xFF94A3B8)),
+    final colors = Theme.of(context).colorScheme;
+    final active = state.lang == code;
+    return Semantics(
+      selected: active,
+      child: TextButton(
+        style: TextButton.styleFrom(
+          backgroundColor: active ? colors.primaryContainer : null,
+          foregroundColor: active
+              ? colors.onPrimaryContainer
+              : colors.onSurface,
+          minimumSize: const Size(56, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+        ),
+        onPressed: _loading || active ? null : () => state.setLang(code),
+        child: Text(
+          label,
+          style: TextStyle(color: active ? colors.onPrimaryContainer : null),
         ),
       ),
     );
@@ -1200,7 +1208,7 @@ class _LoginScreenState extends State<LoginScreen> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
-            backgroundColor: AppTheme.indigo,
+            backgroundColor: AppTheme.inkTeal,
             foregroundColor: Colors.white,
             elevation: 2,
             shadowColor: AppTheme.indigo.withValues(alpha: 0.3),
@@ -1245,7 +1253,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   : AppTheme.indigo.withValues(alpha: 0.6),
               width: 2,
             ),
-            foregroundColor: isDark ? AppTheme.indigoLight : AppTheme.indigo,
+            foregroundColor: Theme.of(context).colorScheme.primary,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1271,9 +1279,7 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               Expanded(
                 child: Divider(
-                  color: isDark
-                      ? const Color(0xFF1E293B)
-                      : const Color(0xFFE2E8F0),
+                  color: isDark ? AppTheme.navy750 : const Color(0xFFE2E8F0),
                 ),
               ),
               Padding(
@@ -1291,9 +1297,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               Expanded(
                 child: Divider(
-                  color: isDark
-                      ? const Color(0xFF1E293B)
-                      : const Color(0xFFE2E8F0),
+                  color: isDark ? AppTheme.navy750 : const Color(0xFFE2E8F0),
                 ),
               ),
             ],

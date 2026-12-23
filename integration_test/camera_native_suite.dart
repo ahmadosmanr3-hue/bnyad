@@ -11,6 +11,14 @@ import 'scan_editor_corrections_native_test.dart' as corrections;
 import 'native_photo_review_test.dart' as photos;
 
 void main() {
+  cameraTest();
+  keyboard.main();
+  visual.runVisual(true);
+  corrections.main();
+  photos.main();
+}
+
+void cameraTest() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('virtual camera or simulator library fallback', (tester) async {
     Object? result;
@@ -64,8 +72,4 @@ void main() {
     await frames(tester);
     expect(tester.takeException(), isNull);
   });
-  keyboard.main();
-  visual.runVisual(true);
-  corrections.main();
-  photos.main();
 }

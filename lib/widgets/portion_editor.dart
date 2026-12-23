@@ -123,6 +123,7 @@ class _PortionEditorState extends State<PortionEditor> {
   Widget field(TextEditingController controller, String label, String key) =>
       TextField(
         key: ValueKey(key),
+        onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
         controller: controller,
         textDirection: TextDirection.ltr,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -278,6 +279,8 @@ class _PortionEditorState extends State<PortionEditor> {
             min: .25,
             max: 1,
             divisions: 3,
+            label: '${(fill * 100).round()}%',
+            semanticFormatterCallback: (v) => '${(v * 100).round()}%',
             onChanged: (v) {
               setState(() => fill = v);
               update();

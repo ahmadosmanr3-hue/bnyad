@@ -1,3 +1,4 @@
+import 'package:nutrify/theme/app_theme.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,6 +61,74 @@ void main() {
     Map<String, dynamic> m, {
     Set<String> disabled = const {},
   }) => ScanMealDraft.fromScan(m, foods, disabled, 'ku');
+  for (final (lang, width, height) in [
+    ('en', 320.0, 640.0),
+    ('ar', 375.0, 812.0),
+    ('ku', 390.0, 844.0),
+  ]) {
+    testWidgets(
+      'initial estimate, uncertainty and all totals visible in $lang',
+      (t) async {
+        t.view.devicePixelRatio = 1;
+        t.view.physicalSize = Size(width, height);
+        addTearDown(t.view.resetPhysicalSize);
+        addTearDown(t.view.resetDevicePixelRatio);
+        final food = foods['k2_chicken']!;
+        final draft =
+            ScanMealDraft(title: food.getLocalizedName(lang), mode: 'dish')
+              ..visualKind = 'prepared'
+              ..items.add(
+                ScanFoodPortion(
+                  food,
+                  450,
+                  estimate: (
+                    amount: 450,
+                    low: 350,
+                    high: 550,
+                    basis: '',
+                    weighed: false,
+                  ),
+                ),
+              );
+        await t.pumpWidget(
+          MaterialApp(
+            theme: lang == 'ar' ? AppTheme.darkTheme : AppTheme.lightTheme,
+            home: ScanResultEditor(
+              draft: draft,
+              foods: foods,
+              disabled: {},
+              lang: lang,
+              onSave: (_) async => false,
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        final summary = find.byKey(const ValueKey('scan-estimates'));
+        final footer = t.getRect(find.byType(ListView).first).bottom;
+        for (final text in [
+          '≈ 450 g',
+          '350–550 g',
+          '891 kcal',
+          '58.5 g',
+          '126 g',
+          '24.8 g',
+        ]) {
+          final field = find.descendant(
+            of: summary,
+            matching: find.textContaining(text),
+          );
+          expect(field, findsOneWidget, reason: text);
+          expect(t.getRect(field).top, greaterThan(0));
+          expect(t.getRect(field).bottom, lessThan(footer), reason: text);
+        }
+        await t.tap(find.byKey(const ValueKey('scan-quick-edit')));
+        await t.pumpAndSettle();
+        expect(find.byKey(const ValueKey('portion-weight')), findsOneWidget);
+        expect(t.takeException(), isNull);
+      },
+    );
+  }
+
   test('camera bakes orientation and strips EXIF from bounded JPEGs', () {
     final source = img.Image(width: 1400, height: 640);
     source.exif.imageIfd.orientation = 6;

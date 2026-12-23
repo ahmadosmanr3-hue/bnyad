@@ -27,11 +27,24 @@ class _WeightInputDialogState extends State<_WeightInputDialog> {
     super.dispose();
   }
 
+  void submit() {
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    final value = parseLocalizedDouble(controller.text);
+    if (value == null || !value.isFinite || value <= 0) {
+      setState(() => error = widget.t.get('invalidNumber'));
+    } else {
+      Navigator.pop(context, value);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text(widget.t.weeklyUpdateWeight),
     content: TextField(
       controller: controller,
+      textInputAction: TextInputAction.done,
+      textDirection: TextDirection.ltr,
+      onSubmitted: (_) => submit(),
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       decoration: InputDecoration(
         labelText: widget.t.weight,
@@ -45,17 +58,7 @@ class _WeightInputDialogState extends State<_WeightInputDialog> {
         onPressed: () => Navigator.pop(context),
         child: Text(widget.t.cancel),
       ),
-      FilledButton(
-        onPressed: () {
-          final value = parseLocalizedDouble(controller.text);
-          if (value == null || value <= 0) {
-            setState(() => error = widget.t.get('invalidNumber'));
-          } else {
-            Navigator.pop(context, value);
-          }
-        },
-        child: Text(widget.t.save),
-      ),
+      FilledButton(onPressed: submit, child: Text(widget.t.save)),
     ],
   );
 }
@@ -72,6 +75,7 @@ class _WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final state = context.read<AppState>();
       if (state.isLoggedIn && !state.isMockUser && state.isOnline) {
         state.refreshNutritionHistoryFromCloud();
@@ -113,7 +117,9 @@ class _WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
       highlights.add('${stats.goalHitDays}/7 ${t.weeklyOnTarget}');
     }
     if (highlights.isEmpty) {
-      return stats.loggingStreak == 0 ? t.weeklyStreakStart : t.weeklySummarySubtitle;
+      return stats.loggingStreak == 0
+          ? t.weeklyStreakStart
+          : t.weeklySummarySubtitle;
     }
     return highlights.join(' · ');
   }
@@ -165,11 +171,17 @@ class _WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
           const SizedBox(height: 4),
           Text(
             t.weeklySummarySubtitle,
-            style: TextStyle(fontSize: 14, color: isDark ? AppTheme.slate400 : AppTheme.slate600),
+            style: TextStyle(
+              fontSize: 14,
+              color: isDark ? AppTheme.slate400 : AppTheme.slate600,
+            ),
           ),
           if (!state.isOnline) ...[
             const SizedBox(height: 12),
-            Text(t.offlineBanner, style: const TextStyle(fontSize: 12, color: AppTheme.amber)),
+            Text(
+              t.offlineBanner,
+              style: const TextStyle(fontSize: 12, color: AppTheme.amber),
+            ),
           ],
           const SizedBox(height: 16),
           _WeeklyHero(
@@ -207,7 +219,12 @@ class _WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
             children: [
               _legendDot(AppTheme.indigo, t.calories, isDark),
               const SizedBox(width: 16),
-              _legendDot(AppTheme.emerald.withValues(alpha: 0.55), t.goals, isDark, dashed: true),
+              _legendDot(
+                AppTheme.emerald.withValues(alpha: 0.55),
+                t.goals,
+                isDark,
+                dashed: true,
+              ),
             ],
           ),
           const SizedBox(height: 24),
@@ -266,7 +283,8 @@ class _WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
           ),
           const SizedBox(height: 12),
           ...stats.days.reversed.map(
-            (d) => _DayRow(day: d, goal: stats.calorieGoal, isDark: isDark, t: t),
+            (d) =>
+                _DayRow(day: d, goal: stats.calorieGoal, isDark: isDark, t: t),
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
@@ -279,7 +297,12 @@ class _WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
     );
   }
 
-  Widget _legendDot(Color color, String label, bool isDark, {bool dashed = false}) {
+  Widget _legendDot(
+    Color color,
+    String label,
+    bool isDark, {
+    bool dashed = false,
+  }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -292,7 +315,13 @@ class _WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
           ),
         ),
         const SizedBox(width: 6),
-        Text(label, style: TextStyle(fontSize: 11, color: isDark ? AppTheme.slate400 : AppTheme.slate600)),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: isDark ? AppTheme.slate400 : AppTheme.slate600,
+          ),
+        ),
       ],
     );
   }
@@ -316,10 +345,12 @@ class _ProgressGrid extends StatelessWidget {
     final weightValue = stats.weightDeltaKg == null
         ? '—'
         : stats.weightDeltaKg == 0
-            ? '0 kg'
-            : '${stats.weightDeltaKg! > 0 ? '+' : ''}${stats.weightDeltaKg!.toStringAsFixed(1)} kg';
+        ? '0 kg'
+        : '${stats.weightDeltaKg! > 0 ? '+' : ''}${stats.weightDeltaKg!.toStringAsFixed(1)} kg';
 
-    final streakSubtitle = stats.loggingStreak > 0 ? t.weeklyDayStreak : t.weeklyStreakStart;
+    final streakSubtitle = stats.loggingStreak > 0
+        ? t.weeklyDayStreak
+        : t.weeklyStreakStart;
 
     Color weightColor = AppTheme.indigo;
     if (stats.weightDeltaKg != null && stats.weightDeltaKg != 0) {
@@ -413,7 +444,11 @@ class _WeeklyHero extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: isDark ? AppTheme.slate800 : AppTheme.indigo.withValues(alpha: 0.15)),
+        border: Border.all(
+          color: isDark
+              ? AppTheme.slate800
+              : AppTheme.indigo.withValues(alpha: 0.15),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -476,10 +511,18 @@ class _HighlightCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? AppTheme.slate900 : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: isDark ? AppTheme.slate800 : AppTheme.slate200),
+        border: Border.all(
+          color: isDark ? AppTheme.slate800 : AppTheme.slate200,
+        ),
         boxShadow: isDark
             ? null
-            : [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 12, offset: const Offset(0, 4))],
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -547,7 +590,9 @@ class _CalorieChart extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? AppTheme.slate900 : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: isDark ? AppTheme.slate800 : AppTheme.slate200),
+        border: Border.all(
+          color: isDark ? AppTheme.slate800 : AppTheme.slate200,
+        ),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -580,8 +625,8 @@ class _CalorieChart extends StatelessWidget {
                   final barColor = !d.logged
                       ? (isDark ? AppTheme.slate800 : AppTheme.slate200)
                       : d.onGoal
-                          ? AppTheme.indigo
-                          : AppTheme.amber;
+                      ? AppTheme.indigo
+                      : AppTheme.amber;
                   return Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -594,7 +639,9 @@ class _CalorieChart extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.w700,
-                                color: isDark ? AppTheme.slate500 : AppTheme.slate600,
+                                color: isDark
+                                    ? AppTheme.slate500
+                                    : AppTheme.slate600,
                               ),
                             )
                           else
@@ -613,7 +660,9 @@ class _CalorieChart extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
-                              color: isDark ? AppTheme.slate400 : AppTheme.slate600,
+                              color: isDark
+                                  ? AppTheme.slate400
+                                  : AppTheme.slate600,
                             ),
                           ),
                         ],
@@ -650,12 +699,21 @@ class _MiniStat extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? AppTheme.slate900 : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? AppTheme.slate800 : AppTheme.slate200),
+        border: Border.all(
+          color: isDark ? AppTheme.slate800 : AppTheme.slate200,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: isDark ? AppTheme.slate500 : AppTheme.slate600)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: isDark ? AppTheme.slate500 : AppTheme.slate600,
+            ),
+          ),
           const SizedBox(height: 4),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -663,11 +721,22 @@ class _MiniStat extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: isDark ? AppTheme.indigoLight : AppTheme.indigo),
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  color: isDark ? AppTheme.indigoLight : AppTheme.inkTeal,
+                ),
               ),
               if (suffix.isNotEmpty) ...[
                 const SizedBox(width: 4),
-                Text(suffix, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: isDark ? AppTheme.slate500 : AppTheme.slate600)),
+                Text(
+                  suffix,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? AppTheme.slate500 : AppTheme.slate600,
+                  ),
+                ),
               ],
             ],
           ),
@@ -701,7 +770,9 @@ class _DayRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? AppTheme.slate900 : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? AppTheme.slate800 : AppTheme.slate200),
+        border: Border.all(
+          color: isDark ? AppTheme.slate800 : AppTheme.slate200,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -723,7 +794,9 @@ class _DayRow extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 11,
-                    color: day.logged ? AppTheme.indigoLight : (isDark ? AppTheme.slate500 : AppTheme.slate600),
+                    color: day.logged
+                        ? AppTheme.indigoLight
+                        : (isDark ? AppTheme.slate500 : AppTheme.slate600),
                   ),
                 ),
               ),
@@ -744,21 +817,31 @@ class _DayRow extends StatelessWidget {
                       day.logged
                           ? '${day.calories} ${t.kcal} · P${day.protein} C${day.carbs} F${day.fat}'
                           : '—',
-                      style: TextStyle(fontSize: 11, color: isDark ? AppTheme.slate500 : AppTheme.slate600),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: isDark ? AppTheme.slate500 : AppTheme.slate600,
+                      ),
                     ),
                   ],
                 ),
               ),
               if (day.logged && day.onGoal)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppTheme.emerald.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     t.weeklyOnTarget,
-                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppTheme.emerald),
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.emerald,
+                    ),
                   ),
                 ),
             ],

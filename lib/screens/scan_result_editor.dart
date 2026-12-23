@@ -515,7 +515,7 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
         color: colors.primary.withValues(alpha: .09),
         borderRadius: BorderRadius.circular(22),
       ),
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -535,106 +535,155 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
                       ),
                 style: theme.textTheme.labelLarge,
               ),
-              PopupMenuButton<String>(
-                key: const ValueKey('scan-meal'),
-                tooltip: s.tr('Choose meal', 'اختر وجبة', 'ژەم هەڵبژێرە'),
-                initialValue: draft.mealType,
-                onSelected: (value) => change(() => draft.mealType = value),
-                itemBuilder: (_) => [
-                  for (final entry in meals.entries)
-                    PopupMenuItem(value: entry.key, child: Text(entry.value)),
-                ],
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        meals[draft.mealType] ??
-                            s.tr('Choose meal', 'اختر وجبة', 'ژەم هەڵبژێرە'),
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: accent,
+              if (draft.visualKind != null)
+                PopupMenuButton<String>(
+                  key: const ValueKey('scan-meal'),
+                  tooltip: s.tr('Choose meal', 'اختر وجبة', 'ژەم هەڵبژێرە'),
+                  initialValue: draft.mealType,
+                  onSelected: (value) => change(() => draft.mealType = value),
+                  itemBuilder: (_) => [
+                    for (final entry in meals.entries)
+                      PopupMenuItem(value: entry.key, child: Text(entry.value)),
+                  ],
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          meals[draft.mealType] ??
+                              s.tr('Choose meal', 'اختر وجبة', 'ژەم هەڵبژێرە'),
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: accent,
+                          ),
                         ),
-                      ),
-                      Icon(Icons.expand_more, color: accent, size: 20),
-                    ],
+                        Icon(Icons.expand_more, color: accent, size: 20),
+                      ],
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
-          numeric(
-            '${number(totals['calories']!)} kcal',
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 10),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
-            spacing: 12,
-            runSpacing: 6,
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              numeric(
+                '${number(totals['calories']!)} kcal',
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+
+              if (grams != null)
+                TextButton.icon(
+                  key: const ValueKey('scan-edit-total'),
+                  onPressed: () => setPlateWeight(grams),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: numeric(
+                    '${draft.items.any((p) => p.estimate != null && !p.estimate!.weighed && p.estimate!.amount == p.amount) ? "≈ " : ""}${number(grams)} g',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: accent,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              if (draft.items.length == 1)
+                Builder(
+                  builder: (_) {
+                    final item = draft.items.single;
+                    final estimate = item.estimate;
+                    final approx =
+                        estimate != null &&
+                        item.amount == estimate.amount &&
+                        !estimate.weighed;
+                    return TextButton.icon(
+                      key: const ValueKey('scan-quick-edit'),
+                      onPressed: () => editPortion(0),
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: numeric(
+                        '${approx ? "≈ " : ""}${number(item.amount!)} ${item.food.isLiquid ? "mL" : "g"}',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+            ],
+          ),
+          if (draft.items.length == 1)
+            Builder(
+              builder: (_) {
+                final item = draft.items.single;
+                final estimate = item.estimate;
+                if (estimate == null) return const SizedBox.shrink();
+                if (item.amount != estimate.amount) {
+                  return Text(
+                    s.tr('Edited portion', 'حصة معدّلة', 'پشکی دەستکاریکراو'),
+                    style: theme.textTheme.bodySmall,
+                  );
+                }
+                if (estimate.weighed) {
+                  return Text(
+                    s.tr('Weighed', 'مقاس', 'پێوانەکراو'),
+                    style: theme.textTheme.bodySmall,
+                  );
+                }
+                return Text(
+                  '${s.tr("Estimated range", "النطاق التقديري", "مەودای خەمڵاندن")} · ${ltrFragment("${number(estimate.low)}–${number(estimate.high)} ${item.food.isLiquid ? 'mL' : 'g'}")}',
+                  style: theme.textTheme.bodySmall,
+                );
+              },
+            ),
+          if (draft.items.length > 1 && grams == null)
+            Wrap(
+              spacing: 10,
+              runSpacing: 6,
+              children: [
+                for (final (i, item) in draft.items.indexed)
+                  TextButton.icon(
+                    onPressed: () => editPortion(i),
+                    icon: const Icon(Icons.edit_outlined, size: 16),
+                    label: Text(
+                      '${item.food.getLocalizedName(widget.lang)} · ${ltrFragment("${number(item.amount!)} ${item.food.isLiquid ? 'mL' : 'g'}")}',
+                    ),
+                  ),
+              ],
+            ),
+          const Divider(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final (key, label) in [
                 ('protein', s.protein),
                 ('carbs', s.carbs),
                 ('fat', s.fat),
               ])
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    numeric(
-                      '${number(totals[key]!)} g',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                Expanded(
+                  child: MergeSemantics(
+                    child: Column(
+                      children: [
+                        numeric(
+                          '${number(totals[key]!)} g',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
                     ),
-                    Text(label, style: theme.textTheme.bodySmall),
-                  ],
+                  ),
                 ),
             ],
           ),
-          if (draft.items.length == 1) ...[
-            const Divider(height: 18),
-            Builder(
-              builder: (_) {
-                final item = draft.items.single;
-                final unit = item.food.isLiquid ? 'mL' : 'g';
-                final estimate = item.estimate;
-                final unchanged =
-                    estimate != null && item.amount == estimate.amount;
-                return Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    TextButton.icon(
-                      key: const ValueKey('scan-quick-edit'),
-                      onPressed: () => editPortion(0),
-                      icon: const Icon(Icons.edit_outlined, size: 18),
-                      label: numeric(
-                        '${unchanged && !estimate.weighed ? '≈ ' : ''}${number(item.amount!)} $unit',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: accent,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    if (unchanged && !estimate.weighed)
-                      numeric(
-                        '${number(estimate.low)}–${number(estimate.high)} $unit',
-                        style: theme.textTheme.bodyMedium,
-                      )
-                    else
-                      Text(
-                        unchanged
-                            ? s.tr('Weighed', 'مقاس', 'پێوانەکراو')
-                            : s.portion,
-                      ),
-                  ],
-                );
-              },
-            ),
-          ],
           if (grams != null) ...[
             const Divider(height: 22),
             Text(
@@ -969,7 +1018,10 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
                       constraints: const BoxConstraints(maxWidth: 840),
                       child: ListView(
                         scrollCacheExtent: const ScrollCacheExtent.pixels(720),
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
                         keyboardDismissBehavior:
                             ScrollViewKeyboardDismissBehavior.onDrag,
                         children: [
@@ -984,39 +1036,95 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
                                 ),
                               ),
                             ),
-                          if (widget.photo != null)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 16),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(22),
-                                child: Image.memory(
-                                  widget.photo!,
-                                  height:
-                                      (MediaQuery.sizeOf(context).height * .19)
-                                          .clamp(105.0, 210.0),
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) =>
-                                      const SizedBox.shrink(),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              if (widget.photo != null) ...[
+                                Semantics(
+                                  button: true,
+                                  label: s.tr(
+                                    'View meal photo',
+                                    'عرض صورة الوجبة',
+                                    'پیشاندانی وێنەی ژەم',
+                                  ),
+                                  child: InkWell(
+                                    onTap: () => showDialog<void>(
+                                      context: context,
+                                      builder: (dialog) => Dialog(
+                                        clipBehavior: Clip.antiAlias,
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Flexible(
+                                              child: InteractiveViewer(
+                                                child: Image.memory(
+                                                  widget.photo!,
+                                                  fit: BoxFit.contain,
+                                                ),
+                                              ),
+                                            ),
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(dialog),
+                                              child: Text(
+                                                MaterialLocalizations.of(
+                                                  dialog,
+                                                ).closeButtonLabel,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(14),
+                                      child: Image.memory(
+                                        widget.photo!,
+                                        width: 64,
+                                        height: 64,
+                                        cacheWidth: 220,
+                                        fit: BoxFit.cover,
+                                        excludeFromSemantics: true,
+                                        errorBuilder: (_, _, _) =>
+                                            const SizedBox.shrink(),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                              ],
+                              Expanded(
+                                child: TextField(
+                                  key: const ValueKey('scan-title'),
+                                  controller: title,
+                                  textInputAction: TextInputAction.done,
+                                  onTapOutside: (_) =>
+                                      FocusScope.of(context).unfocus(),
+                                  maxLength: 200,
+                                  minLines: 1,
+                                  maxLines: 3,
+                                  onChanged: (v) =>
+                                      change(() => draft.title = v),
+                                  decoration: InputDecoration(
+                                    labelText: s.mealName,
+                                    suffixIcon: const Icon(
+                                      Icons.edit_outlined,
+                                      size: 18,
+                                    ),
+                                    border: const OutlineInputBorder(),
+                                    counterText: '',
+                                  ),
                                 ),
                               ),
-                            ),
-                          TextField(
-                            key: const ValueKey('scan-title'),
-                            controller: title,
-                            textInputAction: TextInputAction.done,
-                            onTapOutside: (_) =>
-                                FocusScope.of(context).unfocus(),
-                            maxLength: 200,
-                            onChanged: (v) => change(() => draft.title = v),
-                            decoration: InputDecoration(
-                              labelText: s.mealName,
-                              border: const OutlineInputBorder(),
-                              counterText: '',
-                            ),
+                            ],
                           ),
                           const SizedBox(height: 12),
-                          if (draft.visualKind != null && draft.valid)
-                            scanSummary(),
+                          if (draft.valid)
+                            Semantics(
+                              container: true,
+                              key: const ValueKey("scan-estimates"),
+                              child: scanSummary(),
+                            ),
                           ExpansionTile(
                             tilePadding: EdgeInsets.zero,
                             title: Text(
@@ -1183,119 +1291,109 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
                   ),
                 ),
               ),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                  child: Center(
-                    heightFactor: 1,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 840),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (!keyboard &&
-                              draft.items.isNotEmpty &&
-                              draft.items.every((p) => p.amount != null)) ...[
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    draft.partial
-                                        ? s.tr(
-                                            'Included items',
-                                            'الأطعمة المحسوبة',
-                                            'خواردنە ژمێردراوەکان',
-                                          )
-                                        : s.total,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleSmall,
-                                  ),
-                                ),
-                                numeric(
-                                  '${number(draft.totals['calories']!)} kcal',
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.titleMedium,
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight:
+                      (MediaQuery.sizeOf(context).height -
+                              MediaQuery.viewInsetsOf(context).bottom)
+                          .clamp(0.0, double.infinity) *
+                      .44,
+                ),
+                child: SingleChildScrollView(
+                  child: SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                      child: Center(
+                        heightFactor: 1,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 840),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (!keyboard &&
+                                  draft.items.isNotEmpty &&
+                                  draft.items.every(
+                                    (p) => p.amount != null,
+                                  )) ...[
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        draft.partial
+                                            ? s.tr(
+                                                'Included items',
+                                                'الأطعمة المحسوبة',
+                                                'خواردنە ژمێردراوەکان',
+                                              )
+                                            : s.total,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleSmall,
+                                      ),
+                                    ),
+                                    numeric(
+                                      '${number(draft.totals['calories']!)} kcal',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleMedium,
+                                    ),
+                                  ],
                                 ),
                               ],
-                            ),
-                            if (draft.visualKind == null ||
-                                draft.items.length > 1)
-                              Wrap(
-                                spacing: 12,
-                                runSpacing: 4,
-                                children: [
-                                  for (final nutrient in [
-                                    ('protein', s.protein),
-                                    ('carbs', s.carbs),
-                                    ('fat', s.fat),
-                                  ])
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          '${nutrient.$2}: ',
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.bodySmall,
+                              if (error != null)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  child: Text(
+                                    error!,
+                                    key: const ValueKey('scan-save-error'),
+                                    style: TextStyle(color: colors.error),
+                                  ),
+                                ),
+                              if (!keyboard)
+                                CheckboxListTile(
+                                  key: const ValueKey('scan-confirm'),
+                                  dense: true,
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(s.confirm),
+                                  value: draft.confirmed,
+                                  onChanged: saving || !draft.valid
+                                      ? null
+                                      : (v) => setState(
+                                          () => draft.confirmed = v == true,
                                         ),
-                                        numeric(
-                                          '${number(draft.totals[nutrient.$1]!)} g',
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.bodySmall,
+                                ),
+                              FilledButton.icon(
+                                key: const ValueKey('scan-save'),
+                                onPressed:
+                                    !saving && draft.valid && draft.confirmed
+                                    ? save
+                                    : null,
+                                icon: saving
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
                                         ),
-                                      ],
-                                    ),
-                                ],
+                                      )
+                                    : const Icon(Icons.check),
+                                label: Text(
+                                  saving
+                                      ? s.tr(
+                                          'Saving…',
+                                          'جارٍ الحفظ…',
+                                          'تۆمارکردن…',
+                                        )
+                                      : s.log,
+                                ),
                               ),
-                          ],
-                          if (error != null)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Text(
-                                error!,
-                                key: const ValueKey('scan-save-error'),
-                                style: TextStyle(color: colors.error),
-                              ),
-                            ),
-                          if (!keyboard)
-                            CheckboxListTile(
-                              key: const ValueKey('scan-confirm'),
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(s.confirm),
-                              value: draft.confirmed,
-                              onChanged: saving || !draft.valid
-                                  ? null
-                                  : (v) => setState(
-                                      () => draft.confirmed = v == true,
-                                    ),
-                            ),
-                          FilledButton.icon(
-                            key: const ValueKey('scan-save'),
-                            onPressed: !saving && draft.valid && draft.confirmed
-                                ? save
-                                : null,
-                            icon: saving
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.check),
-                            label: Text(
-                              saving
-                                  ? s.tr('Saving…', 'جارٍ الحفظ…', 'تۆمارکردن…')
-                                  : s.log,
-                            ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),

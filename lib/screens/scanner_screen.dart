@@ -251,7 +251,13 @@ class _ScannerScreenState extends State<ScannerScreen> {
       }
       setState(() {
         if (result == null) {
-          _error = AiStrings.get(state.lang, state.aiErrorCode);
+          _error = state.aiErrorCode == 'unavailable'
+              ? ScanResultStrings(state.lang).tr(
+                  'Meal analysis is unavailable right now. Nothing was logged.',
+                  'تحليل الوجبة غير متاح حالياً. لم تُسجّل الوجبة.',
+                  'شیکردنەوەی ژەم لە ئێستادا بەردەست نییە. هیچ ژەمێک تۆمار نەکرا.',
+                )
+              : AiStrings.get(state.lang, state.aiErrorCode);
           _scannedFood = null;
           _scanDraft = null;
           if ([
@@ -405,9 +411,6 @@ class _ScannerScreenState extends State<ScannerScreen> {
           ),
           const SizedBox(height: 20),
 
-          _mealCamera(context, state),
-          const SizedBox(height: 16),
-
           // Error
           if (_error != null)
             Container(
@@ -423,42 +426,60 @@ class _ScannerScreenState extends State<ScannerScreen> {
                       : const Color(0xFFFECDD3),
                 ),
               ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.error_outline,
-                    size: 16,
-                    color: AppTheme.rose,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _error!,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: AppTheme.rose,
+              child: Semantics(
+                liveRegion: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            _error!,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: t.cancel,
+                          onPressed: () => setState(() {
+                            _error = null;
+                            _retryPhotos = null;
+                          }),
+                          icon: const Icon(Icons.close),
+                        ),
+                      ],
+                    ),
+                    if (_retryPhotos != null) ...[
+                      Text(
+                        ScanResultStrings(state.lang).tr(
+                          'Your photos are ready. Retry without retaking them.',
+                          'صورك جاهزة. أعد المحاولة دون التقاطها مجددًا.',
+                          'وێنەکانت ئامادەن. بەبێ وێنەگرتنەوە دووبارە هەوڵ بدەرەوە.',
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  if (_retryPhotos != null)
-                    TextButton(
-                      key: const ValueKey('retry-meal-analysis'),
-                      onPressed: _selecting || _isAnalyzing ? null : _retryMeal,
-                      child: Text(t.tryAgain),
-                    ),
-                  IconButton(
-                    tooltip: t.cancel,
-                    onPressed: () => setState(() {
-                      _error = null;
-                      _retryPhotos = null;
-                    }),
-                    icon: const Icon(Icons.close, size: 18),
-                  ),
-                ],
+                      const SizedBox(height: 8),
+                      FilledButton.icon(
+                        key: const ValueKey('retry-meal-analysis'),
+                        onPressed: _selecting || _isAnalyzing
+                            ? null
+                            : _retryMeal,
+                        icon: const Icon(Icons.refresh),
+                        label: Text(t.tryAgain),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
+          if (_error != null) const SizedBox(height: 12),
+          _mealCamera(context, state),
+          const SizedBox(height: 16),
 
           if (_scannedFood != null)
             OutlinedButton.icon(
@@ -472,13 +493,12 @@ class _ScannerScreenState extends State<ScannerScreen> {
           // ─── Fridge Scanner Section ────────────────────
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(32),
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                width: 2,
+                color: Theme.of(context).colorScheme.outlineVariant,
               ),
             ),
             child: Column(
@@ -507,10 +527,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                 Text(
                   t.scanFridgeDesc,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF64748B),
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 16),
 
@@ -561,7 +578,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
                           style: const TextStyle(fontSize: 12),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.emerald,
+                          backgroundColor: AppTheme.inkTeal,
+                          foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
@@ -587,7 +605,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                           ),
                           side: BorderSide(
                             color: isDark
-                                ? const Color(0xFF1E293B)
+                                ? AppTheme.navy750
                                 : const Color(0xFFE2E8F0),
                           ),
                         ),
@@ -795,37 +813,27 @@ class _ScannerScreenState extends State<ScannerScreen> {
   Widget _mealChip(String label, String value, bool isDark) {
     final active = _selectedMealType == value;
     return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _selectedMealType = value),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: active
-                ? AppTheme.emerald
-                : (isDark ? const Color(0xFF1E293B) : Colors.white),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: active
-                  ? AppTheme.emerald
-                  : (isDark
-                        ? const Color(0xFF334155)
-                        : const Color(0xFFE2E8F0)),
+      child: Semantics(
+        selected: active,
+        child: TextButton(
+          onPressed: () => setState(() => _selectedMealType = value),
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+            minimumSize: const Size(0, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
+            backgroundColor: active
+                ? AppTheme.inkTeal
+                : Theme.of(context).colorScheme.surface,
+            foregroundColor: active
+                ? Colors.white
+                : Theme.of(context).colorScheme.onSurface,
           ),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: active
-                    ? Colors.white
-                    : (isDark
-                          ? const Color(0xFFCBD5E1)
-                          : const Color(0xFF475569)),
-              ),
-            ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
           ),
         ),
       ),
@@ -868,15 +876,13 @@ class _ScannerScreenState extends State<ScannerScreen> {
     );
 
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF0F172A).withValues(alpha: 0.6)
-            : Colors.white,
-        borderRadius: BorderRadius.circular(32),
+        color: isDark ? AppTheme.navy800.withValues(alpha: 0.6) : Colors.white,
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: isDark
-              ? const Color(0xFF1E293B).withValues(alpha: 0.5)
+              ? AppTheme.navy750.withValues(alpha: 0.5)
               : const Color(0xFFF1F5F9),
         ),
       ),
@@ -1103,7 +1109,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
               icon: const Icon(Icons.add, size: 18),
               label: Text(t.logAsEaten),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.emerald,
+                backgroundColor: AppTheme.inkTeal,
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
@@ -1122,7 +1129,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
         decoration: BoxDecoration(
           color: isDark
-              ? const Color(0xFF1E293B).withValues(alpha: 0.5)
+              ? AppTheme.navy750.withValues(alpha: 0.5)
               : const Color(0xFFF8FAFC),
           borderRadius: BorderRadius.circular(12),
         ),
