@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:nutrify/l10n/framework_localizations.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:provider/provider.dart';
 import 'package:nutrify/providers/app_state.dart';
 import 'package:nutrify/services/auth_service.dart';
@@ -178,7 +179,12 @@ class _BnyadAppState extends State<BnyadApp> with WidgetsBindingObserver {
           ),
           child: Directionality(
             textDirection: state.isRTL ? TextDirection.rtl : TextDirection.ltr,
-            child: IosKeyboardControls(child: child!),
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: state.isDark
+                  ? AppTheme.darkPageOverlay
+                  : AppTheme.lightPageOverlay,
+              child: IosKeyboardControls(child: child!),
+            ),
           ),
         );
       },

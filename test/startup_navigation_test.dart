@@ -48,6 +48,47 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
   });
 
+  testWidgets('status bar follows the selected theme in both directions', (
+    tester,
+  ) async {
+    final api = ApiService(baseUrl: 'https://example.test/api');
+    final state = StartupState(api);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppState>.value(
+        value: state,
+        child: const BnyadApp(),
+      ),
+    );
+    await finishSplash(tester);
+    // Exercise the transparent app bar, which takes precedence over the
+    // app-wide overlay. The loading screen alone cannot catch this regression.
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(
+          MaterialPageRoute<void>(builder: (_) => Scaffold(appBar: AppBar())),
+        );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(AppBar), findsOneWidget);
+    for (final brightness in [
+      Brightness.light,
+      Brightness.dark,
+      Brightness.light,
+    ]) {
+      await state.setTheme(brightness.name);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(SystemChrome.latestStyle?.statusBarBrightness, brightness);
+      expect(
+        SystemChrome.latestStyle?.statusBarIconBrightness,
+        brightness == Brightness.light ? Brightness.dark : Brightness.light,
+      );
+    }
+    await tester.pumpWidget(const SizedBox());
+    state.dispose();
+    api.dispose();
+  });
+
   testWidgets(
     'restored onboarded account opens and resumes without a configured store',
     (tester) async {

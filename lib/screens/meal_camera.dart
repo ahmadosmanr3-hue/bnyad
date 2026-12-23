@@ -3,9 +3,11 @@ import 'dart:io' show File, FileSystemException;
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart' show ImagePicker, ImageSource;
 import '../l10n/scan_result_strings.dart';
+import '../theme/app_theme.dart';
 
 // Keep the whole field of view. Bake orientation before stripping metadata.
 // Two 500 KiB images fit the server's decoded and JSON envelope limits.
@@ -225,7 +227,7 @@ class _MealCameraState extends State<MealCamera> with WidgetsBindingObserver {
             'تەواوی قاپەکە لە ناوەڕاست دابنێ. کەوچکێک لە تەنیشتی یارمەتی خەمڵاندنی قەبارە دەدات.',
           );
     final gallery = s.tr('Photo library', 'الصور', 'وێنەکان');
-    return Scaffold(
+    final camera = Scaffold(
       backgroundColor: const Color(0xff062521),
       body: SafeArea(
         child: Column(
@@ -408,6 +410,11 @@ class _MealCameraState extends State<MealCamera> with WidgetsBindingObserver {
           ],
         ),
       ),
+    );
+    // The viewfinder stays dark even when the rest of the app is light.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.darkPageOverlay,
+      child: camera,
     );
   }
 }

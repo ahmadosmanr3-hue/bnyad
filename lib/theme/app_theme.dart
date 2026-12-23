@@ -1,7 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 /// BNYAD — logo palette: teal → lime → gold (matches bnyadnewest).
 class AppTheme {
+  // A transparent app bar cannot infer the brightness of the page behind it.
+  static const lightPageOverlay = SystemUiOverlayStyle(
+    statusBarBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.dark,
+  );
+  static const darkPageOverlay = SystemUiOverlayStyle(
+    statusBarBrightness: Brightness.dark,
+    statusBarIconBrightness: Brightness.light,
+  );
+
   // ─── Logo gradient stops ──────────────────────────────
   static const Color brandTeal = Color(0xFF48C69F);
   static const Color brandTealDark = Color(0xFF26A69A);
@@ -269,6 +280,7 @@ class AppTheme {
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
         foregroundColor: slate800,
+        systemOverlayStyle: lightPageOverlay,
         elevation: 0,
         centerTitle: false,
         scrolledUnderElevation: 0,
@@ -336,6 +348,7 @@ class AppTheme {
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
         foregroundColor: slate50,
+        systemOverlayStyle: darkPageOverlay,
         elevation: 0,
         centerTitle: false,
         scrolledUnderElevation: 0,
