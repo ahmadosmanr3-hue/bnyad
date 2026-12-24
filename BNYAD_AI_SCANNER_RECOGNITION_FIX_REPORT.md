@@ -2,7 +2,7 @@
 
 25 December 2026. Branch `codex/bnyad-food-system-phase-2` in both repositories.
 
-**Status: code complete. The first four real Gemini scans named every main food correctly; eight approved scans remain.** Nothing was deployed or submitted to a store.
+**Status: code complete. Nine of the twelve approved real Gemini scans are done; three have not run.** Eight named the main food correctly. Shawarma was named only "Meat Wrap". Nothing was deployed or submitted to a store.
 
 ## Root cause
 
@@ -48,16 +48,43 @@ These are real `gemini-3.5-flash-lite` answers from the new backend code on a lo
 | Cheeseburger | Cheeseburger, with bun, cheese, onion and lettuce | 220 g (180 to 260), 667 kcal | Correct. Missed the cucumber; called the cheese cheddar without proof |
 | Plain burger | Burger, with bun and lettuce | None | Correct. No guessed meat or calories; cheeseburger offered only as uncertain |
 | Burger, fries and cola can | Cheeseburger 260 g and fries 150 g | 1,256 kcal | Food correct. **Missed the cola can** |
-| Rice, chicken and peas | Chicken thigh 120 g, rice 150 g, peas 120 g | 472 kcal | Foods correct. "Grilled" was assumed |
+| Rice, chicken and peas | Chicken thigh 120 g, rice 150 g, peas 120 g | 472 kcal, **wrong** | Names correct, but the peas used the **green beans** entry (31 instead of 81 kcal per 100 g), so the total was about 60 kcal too low. "Grilled" was assumed |
 
 - None of the burgers was read as rice and chicken.
 - Portion accuracy is unknown because the food was not weighed.
 - Some Sorani wording was wrong: the peas title used the word for chickpeas, and fries were called roasted.
-- Cost was $0.019 for 8 requests. The cumulative count is 33 and live access is closed.
+- Cost was $0.019 for 8 requests.
+- An earlier version of this report marked the peas as correct. That was a mistake.
 - The local test catalog has all 960 foods; production has 942.
 - Four clear photos do not establish general accuracy.
 
 Photos from Wikimedia Commons: ['Gourmet cheeseburger', Bradleys Original Tea Hut 2](https://commons.wikimedia.org/wiki/File:%27Gourmet_cheeseburger%27_-_Bradleys_Original_Tea_Hut_at_High_Beach,_Essex,_England_2.jpg) (CC BY-SA 4.0), [Grilld hamburger gn](https://commons.wikimedia.org/wiki/File:Grilld_hamburger_gn.jpg) (CC BY-SA 4.0), [Burger Chips and a Coke](https://commons.wikimedia.org/wiki/File:Burger_Chips_and_a_Coke.jpg) (CC0), [Israeli Home Cooking Plate with Chicken Rice and Peas, Liat Portal](https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Israeli_Home_Cooking_Plate_with_Chicken_Rice_and_Peas.jpg) (CC BY-SA 4.0). They were resized and are not stored in either repository.
+
+## Fixes made after stage 1
+
+- The food name Gemini gives must now describe the catalog entry it picks. Otherwise the entry with exactly that name is used, or no nutrition is shown.
+- Gemini is told to look for drinks around the plate and to name a cooking method or cheese type only when it is visible.
+- Matching foods use the catalog's own Arabic and Sorani names, and common Sorani food words are fixed.
+
+## Live Gemini results, stage 2
+
+These five scans ran on backend commit `46d1478`, once each.
+
+| Photo | Real answer | Estimate | Verdict |
+|---|---|---|---|
+| Same cheeseburger with a side photo | Cheeseburger | 260 g (200 to 320), 788 kcal | Correct. The first scan, with one photo and the earlier instructions, gave 220 g |
+| Chicken biryani | Kurdish Biryani with Chicken | 450 g, 891 kcal | Correct dish. The photo is an Indian biryani; "Kurdish" is the catalog name |
+| Iraqi dolma | Dolma with vine leaves, stuffed onions and peppers | 550 g, 825 kcal | Correct. Wrongly marked as a partial estimate |
+| Shawarma wrap | "Meat Wrap", priced as lamb wrap | 280 g, 843 kcal | **Partly wrong.** Not called shawarma, and lamb was a guess |
+| Pepperoni pizza slice | Pepperoni pizza, one slice | 113 g, 298 kcal | Correct |
+
+**Not run:** chicken fingers, fried chicken and a mixed plate with a cola can. The app's own limit of 9 AI scans per user per day refused the tenth scan before anything reached Google, and the test stopped itself as designed. Restarting it needs the owner's approval.
+
+After these scans, a dish is no longer priced as a specific meat unless the title or description names that meat, and yaprax on a dolma plate no longer marks it partial. **These two fixes, and the drink fix, have only been tested offline.**
+
+Stage 1 and 2 together cost $0.041 for 18 requests. The cumulative count is 43 and live access is closed.
+
+Stage 2 photos from Wikimedia Commons, resized and not stored in either repository: [Dum Biryani Plate](https://commons.wikimedia.org/wiki/File:Dum_Biryani_Plate.jpg) (CC BY-SA 3.0), [Iraqi Dolma-Mosul 04](https://commons.wikimedia.org/wiki/File:Iraqi_Dolma-Mosul_04.jpg) (CC BY-SA 4.0), [Shawarma at Restaurante Síria, São Paulo, Brazil](https://commons.wikimedia.org/wiki/File:Shawarma_at_Restaurante_S%C3%ADria,_S%C3%A3o_Paulo,_Brazil.jpg) (CC0), [Pepperoni pizza slice on a red plate](https://commons.wikimedia.org/wiki/File:Pepperoni_pizza_slice_on_a_red_plate.jpg) (CC BY 3.0).
 
 ## Offline results by food
 
@@ -69,10 +96,10 @@ All results in this section use **scripted answers**. They test matching, totals
 | Plain burger | Pass: correct name, no calories | Not run | See stage 1 |
 | Burger, fries and cola | Pass | Pass | See stage 1 |
 | Rice with chicken (mixed plate) | Pass | Pass | See stage 1 |
-| Kurdish biryani | Pass | Pass | Not tested |
-| Dolma | Pass | Pass, two photos | Not tested |
-| Shawarma | Pass | Pass, two photos | Not tested |
-| Pizza | Pass | Pass | Not tested |
+| Kurdish biryani | Pass | Pass | See stage 2 |
+| Dolma | Pass | Pass, two photos | See stage 2 |
+| Shawarma | Pass | Pass, two photos | See stage 2 |
+| Pizza | Pass | Pass | See stage 2 |
 | Chicken fingers | Pass | Pass, two photos | Not tested |
 | Fried chicken | Pass | Pass | Not tested |
 
@@ -83,7 +110,7 @@ All results in this section use **scripted answers**. They test matching, totals
 | Flutter analysis | No issues |
 | Flutter tests | 558 passed |
 | Backend type check | Clean |
-| Backend tests | 277 passed |
+| Backend tests | 283 passed |
 | Local PostgreSQL integration, mock AI only | Passed, including burger with sides and overlap refusal |
 | iPhone 17 simulator, iOS 27.0 | Walkthrough, scanner and camera suites passed |
 | Android Pixel 8 emulator, API 36 | Walkthrough and scanner passed. Camera suite: scan, editing and photo review passed; camera and keyboard passed on a separate rerun after camera permission was granted |
@@ -111,14 +138,14 @@ All show fictional accounts and scripted results.
 
 **Not ready for the stores yet.** In order:
 
-1. Fix the missed drink and the Sorani wording, then run the remaining eight live scans.
+1. Approve restarting the live test for the three remaining scans, including the drink check.
 2. Approve the backend deployment. It must go before the app: the current server would refuse to save a dish with sides.
 3. Test a real scan on the iPhone and the Samsung.
 4. Approve the store release with a new build number.
 
 ## Commits
 
-- Backend: `04b0152bc0813bef513ed2344609ea50a141106f`
+- Backend: `04b0152bc0813bef513ed2344609ea50a141106f`, then `46d1478` and `4dae44d` for the fixes above
 - Mobile: `e158bff56e0ebb5d4ee54373d992d489386c54bc` (this report is in the commit after it)
 
 ## Source files changed
@@ -126,10 +153,13 @@ All show fictional accounts and scripted results.
 Backend (`vercel-api`):
 - `app/api/ai/generate/route.ts`
 - `lib/ai/contract.ts`
+- `lib/ai/food-match.ts`
 - `lib/ai/portion-preview.ts`
 - `lib/ai/visual-food.ts`
 - `lib/scan-review.ts`
 - `scripts/local-scan-review-integration.ts`
+- `tests/food-match.test.ts`
+- `tests/portion-preview.test.ts`
 - `tests/scan-foods.test.ts`
 
 Mobile:
