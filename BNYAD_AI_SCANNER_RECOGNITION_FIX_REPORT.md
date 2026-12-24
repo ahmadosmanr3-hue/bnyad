@@ -2,7 +2,7 @@
 
 25 December 2026. Branch `codex/bnyad-food-system-phase-2` in both repositories.
 
-**Status: code complete and tested offline. Real recognition is not yet proven.** No Gemini request was made during this work, and no burger has ever been tested against live Gemini. Nothing was deployed or submitted to a store.
+**Status: code complete. The first four real Gemini scans named every main food correctly; eight approved scans remain.** Nothing was deployed or submitted to a store.
 
 ## Root cause
 
@@ -39,16 +39,36 @@ These were real failures, not simulated ones. The likely sequence is that the fi
 
 Photo and optional side photo, size reduction, sign-in, Premium, consent and limit checks on the server, Gemini, validation, nutrition calculated from the catalog (never by Gemini), review by the user, confirmation, then a save that rechecks the totals and ignores duplicates. Estimates show a range.
 
-## Results by food
+## Live Gemini results, stage 1
 
-All results below use **scripted answers**. They test matching, totals, editing and saving, not whether Gemini recognises a photo. The native runs used one licensed dolma photo for every food, so the photo and food do not match there. A set of ten photos with known identities was not used.
+These are real `gemini-3.5-flash-lite` answers from the new backend code on a local test server, using a fictional account. Each photo was scanned once, with no retries.
 
-| Food | Automated tests | iPhone simulator and Android emulator | Live Gemini in this work |
+| Photo | Real answer | Estimate | Verdict |
 |---|---|---|---|
-| Cheeseburger | Pass | Pass, two photos | Not tested |
-| Plain burger | Pass: correct name, no calories | Not run | Not tested |
-| Burger, fries and cola | Pass | Pass | Not tested |
-| Rice with chicken (mixed plate) | Pass | Pass | Not tested |
+| Cheeseburger | Cheeseburger, with bun, cheese, onion and lettuce | 220 g (180 to 260), 667 kcal | Correct. Missed the cucumber; called the cheese cheddar without proof |
+| Plain burger | Burger, with bun and lettuce | None | Correct. No guessed meat or calories; cheeseburger offered only as uncertain |
+| Burger, fries and cola can | Cheeseburger 260 g and fries 150 g | 1,256 kcal | Food correct. **Missed the cola can** |
+| Rice, chicken and peas | Chicken thigh 120 g, rice 150 g, peas 120 g | 472 kcal | Foods correct. "Grilled" was assumed |
+
+- None of the burgers was read as rice and chicken.
+- Portion accuracy is unknown because the food was not weighed.
+- Some Sorani wording was wrong: the peas title used the word for chickpeas, and fries were called roasted.
+- Cost was $0.019 for 8 requests. The cumulative count is 33 and live access is closed.
+- The local test catalog has all 960 foods; production has 942.
+- Four clear photos do not establish general accuracy.
+
+Photos from Wikimedia Commons: ['Gourmet cheeseburger', Bradleys Original Tea Hut 2](https://commons.wikimedia.org/wiki/File:%27Gourmet_cheeseburger%27_-_Bradleys_Original_Tea_Hut_at_High_Beach,_Essex,_England_2.jpg) (CC BY-SA 4.0), [Grilld hamburger gn](https://commons.wikimedia.org/wiki/File:Grilld_hamburger_gn.jpg) (CC BY-SA 4.0), [Burger Chips and a Coke](https://commons.wikimedia.org/wiki/File:Burger_Chips_and_a_Coke.jpg) (CC0), [Israeli Home Cooking Plate with Chicken Rice and Peas, Liat Portal](https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Israeli_Home_Cooking_Plate_with_Chicken_Rice_and_Peas.jpg) (CC BY-SA 4.0). They were resized and are not stored in either repository.
+
+## Offline results by food
+
+All results in this section use **scripted answers**. They test matching, totals, editing and saving, not whether Gemini recognises a photo. The native runs used one licensed dolma photo for every food, so the photo and food do not match there. A set of ten photos with known identities was not used.
+
+| Food | Automated tests | iPhone simulator and Android emulator | Live Gemini |
+|---|---|---|---|
+| Cheeseburger | Pass | Pass, two photos | See stage 1 |
+| Plain burger | Pass: correct name, no calories | Not run | See stage 1 |
+| Burger, fries and cola | Pass | Pass | See stage 1 |
+| Rice with chicken (mixed plate) | Pass | Pass | See stage 1 |
 | Kurdish biryani | Pass | Pass | Not tested |
 | Dolma | Pass | Pass, two photos | Not tested |
 | Shawarma | Pass | Pass, two photos | Not tested |
@@ -63,7 +83,7 @@ All results below use **scripted answers**. They test matching, totals, editing 
 | Flutter analysis | No issues |
 | Flutter tests | 558 passed |
 | Backend type check | Clean |
-| Backend tests | 269 passed |
+| Backend tests | 277 passed |
 | Local PostgreSQL integration, mock AI only | Passed, including burger with sides and overlap refusal |
 | iPhone 17 simulator, iOS 27.0 | Walkthrough, scanner and camera suites passed |
 | Android Pixel 8 emulator, API 36 | Walkthrough and scanner passed. Camera suite: scan, editing and photo review passed; camera and keyboard passed on a separate rerun after camera permission was granted |
@@ -91,7 +111,7 @@ All show fictional accounts and scripted results.
 
 **Not ready for the stores yet.** In order:
 
-1. Approve a small live Gemini test with known food photos, burger first.
+1. Fix the missed drink and the Sorani wording, then run the remaining eight live scans.
 2. Approve the backend deployment. It must go before the app: the current server would refuse to save a dish with sides.
 3. Test a real scan on the iPhone and the Samsung.
 4. Approve the store release with a new build number.
