@@ -13,7 +13,6 @@ import 'package:nutrify/screens/medical_citations_screen.dart';
 import 'package:nutrify/screens/notifications_screen.dart';
 import 'package:nutrify/models/vitamin_entry.dart';
 import 'package:nutrify/models/log_entry.dart';
-import 'package:nutrify/models/meal.dart';
 import 'package:nutrify/constants/food_database.dart';
 import 'package:nutrify/utils/micro_display.dart';
 import 'package:nutrify/utils/micro_nutrient_calculator.dart';
@@ -129,6 +128,16 @@ class _NutritionCard extends StatelessWidget {
     required this.fatGoal,
   });
 
+  static String _remaining(String lang, int left) {
+    final n = ltrFragment('${left.abs()}');
+    return switch (lang) {
+      'ar' => left >= 0 ? 'المتبقي $n سعرة' : 'تجاوز الهدف بـ $n سعرة',
+      'ku' ||
+      'ckb' => left >= 0 ? '$n کالۆری ماوە' : '$n کالۆری لە ئامانج زیاترە',
+      _ => left >= 0 ? '$n kcal left' : '$n kcal over goal',
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -199,17 +208,29 @@ class _NutritionCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 2),
                     Text(
                       "${t.get('ofTotal').replaceAll('{total}', ltrFragment('$caloriesGoal'))} ${t.kcal}",
                       style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _remaining(state.lang, caloriesGoal - caloriesConsumed),
+                      key: const ValueKey('dashboard-remaining'),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: caloriesConsumed > caloriesGoal
+                            ? (isDark
+                                  ? AppTheme.brandGold
+                                  : const Color(0xFF9A4F0B))
+                            : colors.primary,
+                      ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
               SizedBox.square(
-                dimension: 84,
+                dimension: 96,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -353,71 +374,27 @@ class DashboardScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (welcomeText != null) ...[
-                      Text(
-                        welcomeText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.4,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
                     Text(
-                      t.dashboard,
-                      maxLines: 1,
+                      welcomeText ?? t.dashboard,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -1.0,
-                        height: 1.05,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontSize: 24,
                         color: titleColor,
-                        fontFeatures: const [FontFeature.enable('lnum')],
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Container(
-                          width: 28,
-                          height: 2,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(2),
-                            gradient: LinearGradient(
-                              colors: [
-                                AppTheme.champagne.withValues(
-                                  alpha: isDark ? 0.9 : 0.75,
-                                ),
-                                AppTheme.indigo.withValues(alpha: 0.4),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Flexible(
-                          child: Text(
-                            dateLabel,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.2,
-                              color: muted,
-                              fontFeatures: const [FontFeature.enable('lnum')],
-                            ),
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 2),
+                    Text(
+                      dateLabel,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: muted),
                     ),
                   ],
                 ),
@@ -448,59 +425,55 @@ class DashboardScreen extends StatelessWidget {
 
           const SizedBox(height: 18),
 
-          Row(
-            children: [
-              Expanded(
-                child: _DashboardShortcutTile(
-                  icon: Icons.calendar_view_week_rounded,
-                  label: t.weeklySummary,
-                  isDark: isDark,
-                  onTap: () => guardAuth(context, () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const WeeklySummaryScreen(),
-                      ),
-                    );
-                  }),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _DashboardShortcutTile(
+                    icon: Icons.calendar_view_week_rounded,
+                    label: t.weeklySummary,
+                    onTap: () => guardAuth(context, () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const WeeklySummaryScreen(),
+                        ),
+                      );
+                    }),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _DashboardShortcutTile(
-                  icon: Icons.shopping_bag_outlined,
-                  label: t.shoppingList,
-                  isDark: isDark,
-                  onTap: () => guardAuth(context, () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const ShoppingListScreen(),
-                      ),
-                    );
-                  }),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _DashboardShortcutTile(
+                    icon: Icons.shopping_bag_outlined,
+                    label: t.shoppingList,
+                    onTap: () => guardAuth(context, () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ShoppingListScreen(),
+                        ),
+                      );
+                    }),
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _DashboardShortcutTile(
+                    icon: Icons.monitor_weight_outlined,
+                    label: t.bodyFatShortcut,
+                    onTap: () => guardAuth(context, () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const BodyFatEstimatorScreen(),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _DashboardShortcutTile(
-                  icon: Icons.monitor_weight_outlined,
-                  label: t.bodyFatShortcut,
-                  isDark: isDark,
-                  onTap: () => guardAuth(context, () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const BodyFatEstimatorScreen(),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
 
           TodaysMealsSection(state: state, isDark: isDark),
 
@@ -521,41 +494,16 @@ class DashboardScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
               child: Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      gradient: LinearGradient(
-                        colors: [
-                          AppTheme.indigo.withValues(
-                            alpha: isDark ? 0.35 : 0.2,
-                          ),
-                          AppTheme.violet.withValues(
-                            alpha: isDark ? 0.2 : 0.12,
-                          ),
-                        ],
-                      ),
-                    ),
-                    child: Icon(
-                      state.hasPremiumFeatures
-                          ? Icons.biotech_rounded
-                          : Icons.lock_rounded,
-                      size: 22,
-                      color: isDark
-                          ? AppTheme.indigoLight
-                          : AppTheme.indigoDark,
-                    ),
+                  _IconPlate(
+                    icon: state.hasPremiumFeatures
+                        ? Icons.biotech_rounded
+                        : Icons.lock_rounded,
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Text(
                       t.nutrientsAndSupplements,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.2,
-                        color: isDark ? AppTheme.slate50 : AppTheme.slate900,
-                      ),
+                      style: Theme.of(context).textTheme.titleSmall,
                     ),
                   ),
                   if (!state.hasPremiumFeatures) ...[
@@ -588,91 +536,14 @@ class DashboardScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                   ],
-                  Icon(
-                    state.hasPremiumFeatures
-                        ? Icons.expand_less_rounded
-                        : Icons.chevron_right_rounded,
-                    size: 22,
-                    color: muted,
-                  ),
+                  Icon(Icons.chevron_right_rounded, size: 22, color: muted),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 16),
 
-          _PremiumFrame(
-            isDark: isDark,
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        AppTheme.cyan.withValues(alpha: isDark ? 0.35 : 0.25),
-                        AppTheme.indigo.withValues(alpha: isDark ? 0.25 : 0.15),
-                      ],
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.water_drop_rounded,
-                    color: isDark ? AppTheme.cyan : AppTheme.indigoDark,
-                    size: 28,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        t.waterIntake.toUpperCase(),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 10,
-                          letterSpacing: 2,
-                          color: muted,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${ltrFragment('${state.waterIntake} / ${state.dailyWaterTargetMl}')} ${t.ml}',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: isDark ? AppTheme.slate100 : AppTheme.slate800,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Row(
-                  children: [
-                    _waterButton(
-                      '-',
-                      () => state.updateWater(max(0, state.waterIntake - 250)),
-                      isDark,
-                      false,
-                    ),
-                    const SizedBox(width: 8),
-                    _waterButton(
-                      '+',
-                      () => state.updateWater(state.waterIntake + 250),
-                      isDark,
-                      true,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+          _WaterCard(state: state),
           const SizedBox(height: 16),
 
           if (state.hasPremiumFeatures && state.healthGuidance != null)
@@ -692,13 +563,8 @@ class DashboardScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          t.aiGuidance.toUpperCase(),
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 2.2,
-                            color: muted,
-                          ),
+                          t.aiGuidance,
+                          style: Theme.of(context).textTheme.titleSmall,
                         ),
                       ),
                       IconButton(
@@ -745,13 +611,8 @@ class DashboardScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            t.aiGuidance.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 2.2,
-                              color: muted,
-                            ),
+                            t.aiGuidance,
+                            style: Theme.of(context).textTheme.titleSmall,
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -785,57 +646,75 @@ class DashboardScreen extends StatelessWidget {
       builder: (_) => _VitaminSheet(state: state),
     );
   }
+}
 
-  Widget _waterButton(
-    String label,
-    VoidCallback onTap,
-    bool isDark,
-    bool isPrimary,
-  ) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: isPrimary
-              ? LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AppTheme.indigoLight, AppTheme.indigoDark],
-                )
-              : null,
-          color: isPrimary
-              ? null
-              : (isDark ? const Color(0xFF1A1D28) : const Color(0xFFEDEAE4)),
-          border: isPrimary
-              ? null
-              : Border.all(
-                  color: isDark ? AppTheme.slate700 : AppTheme.slate200,
+class _WaterCard extends StatelessWidget {
+  final AppState state;
+  const _WaterCard({required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final target = state.dailyWaterTargetMl;
+    final water = state.isDark ? AppTheme.cyan : const Color(0xFF0B6E8F);
+    final amount = ltrFragment('250');
+    return _PremiumFrame(
+      isDark: state.isDark,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              _IconPlate(icon: Icons.water_drop_rounded, color: water),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      state.t.waterIntake,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    Text(
+                      '${ltrFragment('${state.waterIntake} / $target')} ${state.t.ml}',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
                 ),
-          boxShadow: isPrimary
-              ? [
-                  BoxShadow(
-                    color: AppTheme.indigo.withValues(alpha: 0.35),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: isPrimary
-                  ? Colors.white
-                  : (isDark ? AppTheme.slate400 : AppTheme.slate600),
+              ),
+              const SizedBox(width: 8),
+              IconButton.outlined(
+                key: const ValueKey('water-minus'),
+                tooltip: '− $amount ${state.t.ml}',
+                onPressed: state.waterIntake <= 0
+                    ? null
+                    : () => state.updateWater(max(0, state.waterIntake - 250)),
+                icon: const Icon(Icons.remove_rounded),
+              ),
+              const SizedBox(width: 4),
+              IconButton.filled(
+                key: const ValueKey('water-plus'),
+                tooltip: '+ $amount ${state.t.ml}',
+                onPressed: () => state.updateWater(state.waterIntake + 250),
+                icon: const Icon(Icons.add_rounded),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ExcludeSemantics(
+            child: LinearProgressIndicator(
+              value: target > 0
+                  ? (state.waterIntake / target).clamp(0.0, 1.0)
+                  : 0,
+              color: water,
+              backgroundColor: water.withValues(alpha: .14),
+              minHeight: 6,
+              borderRadius: BorderRadius.circular(6),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -860,136 +739,71 @@ class TodaysMealsSection extends StatelessWidget {
     'snacks': Icons.cookie_outlined,
   };
 
-  static const _mealColors = {
-    'breakfast': AppTheme.brandGold,
-    'lunch': AppTheme.brandTeal,
-    'dinner': AppTheme.brandTealDark,
-    'snacks': AppTheme.brandLime,
+  // The logo colors are too pale for icons on white, so light mode uses the
+  // same hues in readable shades.
+  Color _mealColor(String mealId) => switch (mealId) {
+    'breakfast' => isDark ? AppTheme.brandGold : const Color(0xFFB76512),
+    'lunch' => isDark ? AppTheme.brandTeal : AppTheme.inkTeal,
+    'dinner' => isDark ? const Color(0xFFB8B4FF) : const Color(0xFF7163BD),
+    _ => isDark ? AppTheme.brandLime : const Color(0xFF66751A),
   };
 
   @override
   Widget build(BuildContext context) {
     final t = state.t;
     final eatenMeals = state.eatenMeals;
-    // Do not show AI-generated meal plan on the dashboard — only on Meal Plan.
-    final placeholder = Meal(
-      name: t.noMealPlanned,
-      ingredients: const [],
-      instructions: const [],
-      calories: 0,
-      protein: 0,
-      carbs: 0,
-      fat: 0,
-    );
-
     return _PremiumFrame(
       isDark: isDark,
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                Icons.restaurant_menu_rounded,
-                size: 20,
-                color: isDark
-                    ? AppTheme.champagne.withValues(alpha: 0.85)
-                    : AppTheme.indigoDark,
-              ),
-              const SizedBox(width: 10),
-              Text(
-                t.todaysMeals.toUpperCase(),
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 2.4,
-                  color: isDark ? AppTheme.slate500 : AppTheme.slate500,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
+          Text(t.todaysMeals, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 4),
           _buildMealCard(
             context,
             'breakfast',
             t.breakfast,
-            placeholder,
             eatenMeals.contains('breakfast'),
-            false,
           ),
-          const SizedBox(height: 14),
+          const Divider(height: 1),
           _buildMealCard(
             context,
             'lunch',
             t.lunch,
-            placeholder,
             eatenMeals.contains('lunch'),
-            false,
           ),
-          const SizedBox(height: 14),
+          const Divider(height: 1),
           _buildMealCard(
             context,
             'dinner',
             t.dinner,
-            placeholder,
             eatenMeals.contains('dinner'),
-            false,
           ),
-          const SizedBox(height: 14),
+          const Divider(height: 1),
           _buildMealCard(
             context,
             'snacks',
             t.snacks,
-            placeholder,
             eatenMeals.contains('snacks'),
-            false,
           ),
           if (state.dailyLog.any((e) => e.mealId == null)) ...[
-            const SizedBox(height: 18),
+            const Divider(height: 1),
             _buildOtherFoodsCard(context, t),
           ],
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
-            child: TextButton(
+            child: FilledButton.tonalIcon(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(
+                  context,
+                ).colorScheme.primary.withValues(alpha: .14),
+                foregroundColor: Theme.of(context).colorScheme.primary,
+              ),
               onPressed: () => guardAuth(context, () => state.openFoodLog()),
-              style: TextButton.styleFrom(
-                backgroundColor: isDark
-                    ? AppTheme.indigo.withValues(alpha: 0.14)
-                    : AppTheme.indigo.withValues(alpha: 0.08),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                side: BorderSide(
-                  color: AppTheme.indigo.withValues(
-                    alpha: isDark ? 0.35 : 0.22,
-                  ),
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    t.addFood,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.2,
-                      color: isDark
-                          ? AppTheme.indigoLight
-                          : AppTheme.indigoDark,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 16,
-                    color: isDark ? AppTheme.indigoLight : AppTheme.indigoDark,
-                  ),
-                ],
-              ),
+              icon: const Icon(Icons.add_rounded, size: 20),
+              label: Text(t.addFood),
             ),
           ),
         ],
@@ -1004,7 +818,7 @@ class TodaysMealsSection extends StatelessWidget {
   }) {
     if (entries.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: EdgeInsets.only(top: showSectionLabel ? 10 : 0),
+      padding: const EdgeInsets.only(top: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1184,116 +998,45 @@ class TodaysMealsSection extends StatelessWidget {
     BuildContext context,
     String mealId,
     String label,
-    Meal meal,
     bool isEaten,
-    bool hasMealPlan,
   ) {
     final loggedForSlot = state.dailyLog
         .where((e) => e.mealId == mealId)
         .toList();
     final icon = _mealIcons[mealId] ?? Icons.restaurant;
-    final color = _mealColors[mealId] ?? AppTheme.indigo;
-    final muted = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-    final showPlanKcal = hasMealPlan && meal.calories > 0;
+    final color = _mealColor(mealId);
     final slotKcalTotal = loggedForSlot.fold<double>(
       0,
       (a, e) => a + e.calories,
     );
-    final showMealSubtitle = hasMealPlan || loggedForSlot.isEmpty;
-    final edgeColor = isEaten
-        ? AppTheme.emerald.withValues(alpha: 0.28)
-        : (isDark
-              ? const Color(0xFF334155).withValues(alpha: 0.55)
-              : const Color(0xFFE2E8F0));
 
-    return GestureDetector(
+    return InkWell(
       key: ValueKey('today-meal-$mealId'),
-      behavior: HitTestBehavior.opaque,
+      borderRadius: BorderRadius.circular(14),
       onTap: () => guardAuth(context, () => state.openFoodLog(mealId: mealId)),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: isEaten
-                  ? (isDark
-                        ? AppTheme.emerald.withValues(alpha: 0.08)
-                        : const Color(0xFFF0FDF4))
-                  : (isDark
-                        ? const Color(0xFF1E293B).withValues(alpha: 0.45)
-                        : Colors.white),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: edgeColor),
-              boxShadow: isDark
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildMealHeader(
+              context,
+              label,
+              icon,
+              color,
+              isEaten,
+              loggedForSlot.isEmpty
                   ? null
-                  : [
-                      BoxShadow(
-                        color: const Color(0xFF64748B).withValues(alpha: 0.06),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                  : '${slotKcalTotal.round()} ${state.t.kcal}',
             ),
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildMealHeader(context, label, icon, color, isEaten),
-                if (showMealSubtitle) ...[
-                  const SizedBox(height: 8),
-                  Tooltip(
-                    message: meal.name,
-                    child: Text(
-                      meal.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: !hasMealPlan
-                            ? muted
-                            : (isDark ? Colors.white : const Color(0xFF1E293B)),
-                        fontStyle: !hasMealPlan
-                            ? FontStyle.italic
-                            : FontStyle.normal,
-                        decoration: isEaten ? TextDecoration.lineThrough : null,
-                        decorationColor: isDark
-                            ? const Color(0xFF64748B)
-                            : const Color(0xFF94A3B8),
-                      ),
-                    ),
-                  ),
-                ],
-                _buildLoggedFoodLines(context, loggedForSlot),
-                if (!isEaten && (showPlanKcal || loggedForSlot.isNotEmpty)) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    '${showPlanKcal ? meal.calories : slotKcalTotal.round()} ${state.t.kcal}',
-                    textAlign: TextAlign.end,
-                    style: TextStyle(
-                      fontSize: showPlanKcal ? 17 : 15,
-                      fontWeight: FontWeight.w900,
-                      color: isDark ? AppTheme.indigoLight : AppTheme.indigo,
-                    ),
-                  ),
-                ],
-              ],
+            _buildLoggedFoodLines(
+              context,
+              loggedForSlot,
+              showSectionLabel: false,
             ),
-          ),
-          PositionedDirectional(
-            start: 0,
-            top: 0,
-            bottom: 0,
-            child: ClipRRect(
-              borderRadius: const BorderRadiusDirectional.only(
-                topStart: Radius.circular(20),
-                bottomStart: Radius.circular(20),
-              ),
-              child: Container(width: 5, color: color),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1304,25 +1047,23 @@ class TodaysMealsSection extends StatelessWidget {
     IconData icon,
     Color color,
     bool isEaten,
+    String? calories,
   ) {
-    final mealIcon = Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: isDark ? .18 : .12),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Icon(icon, size: 22, color: color),
+    final theme = Theme.of(context);
+    final mealIcon = _IconPlate(icon: icon, color: color);
+    final mealLabel = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: theme.textTheme.titleSmall),
+        Text(
+          calories ?? state.t.addFood,
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
     );
-    final mealLabel = Text(
-      label,
-      style: TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w900,
-        letterSpacing: .8,
-        color: color,
-      ),
-    );
+    final emerald = isDark ? AppTheme.emerald : const Color(0xFF04704F);
     final badge = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -1332,14 +1073,14 @@ class TodaysMealsSection extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.check_circle, size: 14, color: AppTheme.emerald),
+          Icon(Icons.check_circle, size: 14, color: emerald),
           const SizedBox(width: 4),
           Text(
             state.t.eaten,
-            style: const TextStyle(
-              fontSize: 10,
+            style: TextStyle(
+              fontSize: 12,
               fontWeight: FontWeight.w800,
-              color: AppTheme.emerald,
+              color: emerald,
             ),
           ),
         ],
@@ -1357,6 +1098,11 @@ class TodaysMealsSection extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(child: mealLabel),
             if (isEaten && !stackStatus) ...[const SizedBox(width: 8), badge],
+            if (!isEaten)
+              Icon(
+                Icons.add_circle_outline_rounded,
+                color: theme.colorScheme.primary,
+              ),
           ],
         );
         if (!isEaten || !stackStatus) return heading;
@@ -1374,90 +1120,44 @@ class TodaysMealsSection extends StatelessWidget {
 
   Widget _buildOtherFoodsCard(BuildContext context, dynamic t) {
     final entries = state.dailyLog.where((e) => e.mealId == null).toList();
-    final slate = isDark ? const Color(0xFF64748B) : const Color(0xFF475569);
     final totalKcal = entries.fold<double>(0, (a, e) => a + e.calories);
-
-    final edge = isDark
-        ? const Color(0xFF475569).withValues(alpha: 0.5)
-        : const Color(0xFFE2E8F0);
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    final theme = Theme.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
       onTap: () =>
           guardAuth(context, () => state.setActiveTab(MainShellTab.foodLog)),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: isDark
-                  ? const Color(0xFF1E293B).withValues(alpha: 0.45)
-                  : const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: edge),
-            ),
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Icon(Icons.restaurant_menu, size: 18, color: slate),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        t.otherFoods,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.6,
-                          color: slate,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '${totalKcal.round()} ${state.t.kcal}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w900,
-                        color: isDark ? AppTheme.slate300 : AppTheme.slate700,
-                      ),
-                    ),
-                  ],
+                _IconPlate(
+                  icon: Icons.restaurant_menu,
+                  color: isDark ? AppTheme.slate300 : AppTheme.slate600,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  t.otherFoodsHint,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    height: 1.35,
-                    color: isDark ? AppTheme.slate500 : AppTheme.slate500,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(t.otherFoods, style: theme.textTheme.titleSmall),
+                      Text(
+                        '${totalKcal.round()} ${state.t.kcal}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
                   ),
-                ),
-                if (entries.isNotEmpty) const SizedBox(height: 8),
-                _buildLoggedFoodLines(
-                  context,
-                  entries,
-                  showSectionLabel: false,
                 ),
               ],
             ),
-          ),
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            child: ClipRRect(
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(20),
-                bottomLeft: Radius.circular(20),
-              ),
-              child: Container(width: 5, color: slate.withValues(alpha: 0.75)),
-            ),
-          ),
-        ],
+            const SizedBox(height: 6),
+            Text(t.otherFoodsHint, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 8),
+            _buildLoggedFoodLines(context, entries, showSectionLabel: false),
+          ],
+        ),
       ),
     );
   }
@@ -2151,87 +1851,66 @@ class _VitaminSheetState extends State<_VitaminSheet>
 class _DashboardShortcutTile extends StatelessWidget {
   final IconData icon;
   final String label;
-  final bool isDark;
   final VoidCallback onTap;
 
   const _DashboardShortcutTile({
     required this.icon,
     required this.label,
-    required this.isDark,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final border = isDark
-        ? Border.all(color: AppTheme.slate700.withValues(alpha: 0.85))
-        : Border.all(color: AppTheme.slate200);
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: Ink(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isDark
-                  ? [const Color(0xFF1A1D28), const Color(0xFF12141C)]
-                  : [Colors.white, const Color(0xFFF5F2ED)],
-            ),
-            border: border,
-            boxShadow: isDark
-                ? null
-                : [
-                    BoxShadow(
-                      color: const Color(0xFF5C5348).withValues(alpha: 0.06),
-                      blurRadius: 16,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: isDark
-                      ? AppTheme.indigo.withValues(alpha: 0.15)
-                      : AppTheme.indigo.withValues(alpha: 0.08),
-                ),
-                child: Icon(
-                  icon,
-                  size: 20,
-                  color: isDark ? AppTheme.indigoLight : AppTheme.indigoDark,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
+    final theme = Theme.of(context);
+    return Semantics(
+      button: true,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+            child: Column(
+              children: [
+                _IconPlate(icon: icon),
+                const SizedBox(height: 8),
+                Text(
                   label,
-                  maxLines: 2,
+                  maxLines: 3,
+                  textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.1,
-                    color: isDark ? AppTheme.slate50 : AppTheme.slate900,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontSize: 13,
+                    height: 1.35,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
-              ),
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 14,
-                color: isDark ? AppTheme.slate500 : AppTheme.slate400,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The one icon treatment used across the main page.
+class _IconPlate extends StatelessWidget {
+  final IconData icon;
+  final Color? color;
+  const _IconPlate({required this.icon, this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = color ?? Theme.of(context).colorScheme.primary;
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: ink.withValues(alpha: .12),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Icon(icon, size: 22, color: ink),
     );
   }
 }

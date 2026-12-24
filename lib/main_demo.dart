@@ -36,6 +36,7 @@ Future<void> main() async {
   await backend.seedLocalHistory();
   UrlLauncherPlatform.instance = DemoUrlLauncher();
   final api = ApiService(
+    allowSimulatedAi: true,
     baseUrl: DemoBackend.baseUrl,
     storage: DemoStorage(prefs),
     client: backend.client,

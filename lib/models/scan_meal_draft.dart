@@ -22,6 +22,97 @@ const preparedScanCategories = {
   'fried-chicken',
 };
 
+// Prepared foods that are single pieces, not a plate containing other foods.
+const _standalonePieceIds = {
+  'k3',
+  'k14',
+  'k16',
+  'a2',
+  'a9',
+  'a13',
+  'a21',
+  'a24',
+  'kuu_kebab_100g',
+  'kuu_shish_gosht_100g',
+  'kuu_shish_sing_100g',
+  'kuu_chicken_kebab_100g',
+  'kuu_turkish_kebab_100g',
+};
+const _filled = {
+  'bread-bakery',
+  'vegetables',
+  'dairy',
+  'meat-poultry',
+  'fish-seafood',
+  'eggs',
+  'sauces-oils',
+  'dips',
+};
+// Ingredient categories a prepared dish may already include. Same policy as
+// backend lib/scan-review.ts: fries beside a burger, never its own bun twice.
+const _dishContents = {
+  'burgers': _filled,
+  'sandwiches': _filled,
+  'hot-dogs': _filled,
+  'shawarma-wraps': _filled,
+  'pizza': _filled,
+  'regional-rice': {
+    'rice-grains',
+    'meat-poultry',
+    'fish-seafood',
+    'vegetables',
+    'legumes',
+    'nuts-seeds',
+    'dried-fruit',
+  },
+  'regional-soups': {'meat-poultry', 'fish-seafood', 'vegetables', 'legumes'},
+  'regional-meals': {
+    'rice-grains',
+    'meat-poultry',
+    'fish-seafood',
+    'vegetables',
+    'legumes',
+    'sauces-oils',
+  },
+  'salads': {'vegetables', 'dairy', 'legumes', 'sauces-oils'},
+  'pasta': {
+    'dairy',
+    'meat-poultry',
+    'fish-seafood',
+    'vegetables',
+    'sauces-oils',
+  },
+  'breakfast': {'eggs', 'dairy', 'vegetables', 'meat-poultry', 'bread-bakery'},
+  'fried-chicken': {'meat-poultry'},
+  'prepared-meals': {
+    ..._filled,
+    'rice-grains',
+    'legumes',
+    'sides',
+    'salads',
+    'fried-chicken',
+  },
+};
+
+/// True when separate rows would count the same food twice. One prepared dish
+/// on its own belongs in whole-dish mode.
+bool scanFoodsOverlap(List<FoodItem> foods) {
+  if (foods.length == 1) {
+    return preparedScanCategories.contains(foods.single.categoryId);
+  }
+  return foods.any(
+    (dish) =>
+        preparedScanCategories.contains(dish.categoryId) &&
+        !_standalonePieceIds.contains(dish.id) &&
+        foods.any(
+          (other) =>
+              !identical(other, dish) &&
+              (_dishContents[dish.categoryId]?.contains(other.categoryId) ??
+                  false),
+        ),
+  );
+}
+
 bool validScanFood(FoodItem f) =>
     f.isTrilingual &&
     ['g', 'ml'].contains(f.nutritionUnit) &&
@@ -117,6 +208,15 @@ class ScanMealDraft {
     return true;
   }
 
+  /// One prepared food left on its own is a whole dish again.
+  void settleMode() {
+    if (mode == 'components' &&
+        items.length == 1 &&
+        preparedScanCategories.contains(items.single.food.categoryId)) {
+      mode = 'dish';
+    }
+  }
+
   // Never price a model guess directly. Only accept supported server previews
   // that independently agree with the active local catalog and reference unit.
   void _applyPreview(
@@ -154,9 +254,7 @@ class ScanMealDraft {
           disabled.contains(f.id) ||
           disabled.contains(f.canonicalKey) ||
           !seen.add(f.canonicalKey) ||
-          f.nutritionUnit != row['unit'] ||
-          (mode == 'components' &&
-              preparedScanCategories.contains(f.categoryId))) {
+          f.nutritionUnit != row['unit']) {
         return;
       }
       final max = f.isLiquid ? 5000 : 2500;
@@ -203,14 +301,18 @@ class ScanMealDraft {
       }
       proposed.add(item);
     }
+    final incomplete =
+        preview['partial'] == true ||
+        (mode == 'components' && choices.length > proposed.length);
     items.addAll(proposed);
+    final original = mode;
+    settleMode();
     if (!valid) {
       items.clear();
+      mode = original;
       return;
     }
-    partial =
-        preview['partial'] == true ||
-        (mode == 'components' && choices.length > items.length);
+    partial = incomplete;
   }
 
   factory ScanMealDraft.fromScan(
@@ -339,9 +441,7 @@ class ScanMealDraft {
       pending.isEmpty &&
       (mode != 'dish' || items.length == 1) &&
       (mode != 'components' ||
-          items.every(
-            (p) => !preparedScanCategories.contains(p.food.categoryId),
-          )) &&
+          !scanFoodsOverlap([for (final p in items) p.food])) &&
       items.map((p) => p.food.canonicalKey).toSet().length == items.length &&
       items.every(
         (p) =>
@@ -382,6 +482,29 @@ class ScanMealDraft {
 // Aliases expand *search*, never silently replace an uncertain prepared meal
 // with rice/meat. A user must select the exact catalog preparation.
 const _regionalSearchGroups = [
+  [
+    'burger',
+    'hamburger',
+    'cheeseburger',
+    'برجر',
+    'برغر',
+    'همبرغر',
+    'بەرگەر',
+    'هامبەرگەر',
+    'چیزبەرگەر',
+  ],
+  ['pizza', 'بيتزا', 'پیتزا'],
+  [
+    'fries',
+    'french fries',
+    'chips',
+    'بطاطس مقلية',
+    'بەتاتەی سوورکراو',
+    'فینگەر',
+  ],
+  ['nugget', 'nuggets', 'ناغتس', 'ناگێت'],
+  ['fried chicken', 'دجاج مقلي', 'مریشکی سوورکراو', 'مریشکی سورکراو'],
+  ['falafel', 'فلافل', 'فەلافل'],
   ['biryani', 'biriani', 'بریانی', 'برياني'],
   ['dolma', 'yaprax', 'yaprak', 'دۆڵمە', 'یاپراخ', 'دولمة', 'دولما'],
   ['shawarma', 'شاورما', 'شەوەرمە', 'شاورمە'],

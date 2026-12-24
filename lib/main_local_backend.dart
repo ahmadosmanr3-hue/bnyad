@@ -76,6 +76,7 @@ Future<void> main() async {
       ),
     );
     final api = ApiService(
+      allowSimulatedAi: true,
       baseUrl: config.api.toString(),
       aiEnabled: true,
       client: client,

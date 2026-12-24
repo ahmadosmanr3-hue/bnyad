@@ -59,6 +59,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final backend = DemoBackend(prefs);
     final api = ApiService(
+      allowSimulatedAi: true,
       baseUrl: DemoBackend.baseUrl,
       client: backend.client,
       storage: DemoStorage(prefs),

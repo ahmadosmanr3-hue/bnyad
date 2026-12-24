@@ -51,6 +51,9 @@ void runVisual(bool automatic) {
               ('chicken-fingers', 'prepared', 'usda_sr_173321', 'p1', true),
               ('soup', 'prepared', 'i8', 'v3', false),
               ('milk', 'separate', '', 'usda_sr_171265', false),
+              ('cheeseburger', 'prepared', 'i2', 'v9', true),
+              ('pizza', 'prepared', 'recipe_pizza_margherita', '', false),
+              ('burger-meal', 'separate', '', 'i2', false),
             ]
           : [
               ('rice-chicken-vegetables', 'separate', '', 'g2', true),
@@ -83,6 +86,12 @@ void runVisual(bool automatic) {
                 ScanFoodPortion(state.catalog.foods['g2']!, 450),
                 ScanFoodPortion(state.catalog.foods['p1']!, 150),
               ]);
+            } else if (name == 'burger-meal') {
+              portions.addAll([
+                ScanFoodPortion(state.catalog.foods['i2']!, 250),
+                ScanFoodPortion(state.catalog.foods['i3']!, 120),
+                ScanFoodPortion(state.catalog.foods['usda_sr_174852']!, 330),
+              ]);
             } else {
               portions.add(
                 ScanFoodPortion(
@@ -96,6 +105,8 @@ void runVisual(bool automatic) {
                     90.0,
                     250.0,
                     220.0,
+                    250.0,
+                    370.0,
                   ][scans - 1],
                 ),
               );
@@ -105,13 +116,15 @@ void runVisual(bool automatic) {
               ? labels(name, 'وجبة للمراجعة', 'ژەمی پشکنین')
               : name == 'mixed-plate'
               ? labels(
-                  'Rice and grilled chicken',
-                  'أرز ودجاج مشوي',
-                  'برنج و مریشکی برژاو',
+                  // The photo in this harness is always the same, so a title
+                  // must never look like a reading of it.
+                  '[TEST] Rice and grilled chicken',
+                  '[TEST] أرز ودجاج مشوي',
+                  '[TEST] برنج و مریشکی برژاو',
                 )
               : {
                   for (final l in ['en', 'ar', 'ku'])
-                    l: portions.first.food.getLocalizedName(l),
+                    l: '[TEST] ${portions.first.food.getLocalizedName(l)}',
                 };
           return http.Response(
             jsonEncode({
@@ -154,6 +167,17 @@ void runVisual(bool automatic) {
                         'confidence': 'supported',
                         'catalogId': ingredient,
                       },
+                    if (automatic && name == 'burger-meal')
+                      for (final p in portions.skip(1))
+                        {
+                          'names': {
+                            for (final l in ['en', 'ar', 'ku'])
+                              l: p.food.getLocalizedName(l),
+                          },
+                          'catalogId': p.food.id,
+                          'evidence': evidence,
+                          'confidence': 'supported',
+                        },
                     if (automatic && name == 'mixed-plate')
                       {
                         'names': labels('Chicken', 'دجاج', 'مریشک'),
@@ -192,6 +216,7 @@ void runVisual(bool automatic) {
         return backend.handle(request);
       });
       final api = ApiService(
+        allowSimulatedAi: true,
         baseUrl: DemoBackend.baseUrl,
         storage: DemoStorage(prefs),
         client: client,
@@ -351,8 +376,8 @@ void runVisual(bool automatic) {
         await frames(tester);
         expect(tester.takeException(), isNull);
       }
-      expect(scans, 8);
-      expect(saves, automatic ? 8 : 7);
+      expect(scans, cases.length);
+      expect(saves, automatic ? cases.length : 7);
       tester.testTextInput.unregister();
     },
   );

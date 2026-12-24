@@ -97,6 +97,10 @@ class ApiService implements FavoritesApi {
       final body = jsonDecode(response.body) as Map<String, dynamic>;
       if (response.statusCode == 200 && body['data'] is Map<String, dynamic>) {
         final data = body['data'] as Map<String, dynamic>;
+        if (body['simulated'] == true && (kReleaseMode || !allowSimulatedAi)) {
+          aiErrorCode = 'simulatedBlocked';
+          return null;
+        }
         if (operation == 'food' && body['simulated'] == true) {
           data['simulated'] = true;
         }
@@ -137,9 +141,14 @@ class ApiService implements FavoritesApi {
     return null;
   }
 
+  /// Only explicit demo, local and test entry points opt in. Release builds
+  /// refuse scripted answers whatever this says.
+  final bool allowSimulatedAi;
+
   ApiService({
     required this.baseUrl,
     this.aiEnabled = true,
+    this.allowSimulatedAi = false,
     FlutterSecureStorage? storage,
     http_pkg.Client? client,
   }) : _secureStorage =

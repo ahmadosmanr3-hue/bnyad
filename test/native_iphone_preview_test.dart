@@ -19,6 +19,7 @@ import 'package:nutrify/main_android_preview.dart' as android_preview;
 import 'package:nutrify/models/log_entry.dart';
 import 'package:nutrify/models/user_profile.dart';
 import 'package:nutrify/providers/app_state.dart';
+import 'package:nutrify/screens/dashboard_screen.dart';
 import 'package:nutrify/screens/premium_paywall_screen.dart';
 import 'package:nutrify/services/api_service.dart';
 import 'package:nutrify/services/auth_service.dart';
@@ -356,7 +357,7 @@ void main() {
         }
         expect(find.byType(BnyadApp), findsOneWidget);
         expect(find.textContaining('OFFLINE DEMO'), findsOneWidget);
-        expect(find.text('Dashboard'), findsWidgets);
+        expect(find.byType(DashboardScreen), findsOneWidget);
         expect(find.byKey(const ValueKey('daily-activity')), findsOneWidget);
         expect(find.byKey(const ValueKey('simulated-steps')), findsNothing);
         final state = Provider.of<AppState>(

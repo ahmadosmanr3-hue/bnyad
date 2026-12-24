@@ -2,6 +2,8 @@
 class AiStrings {
   static const translations = {
     'en': {
+      'simulatedBlocked':
+          'This build received test data instead of a real analysis, so it was not shown. Please contact BNYAD support.',
       'adultProfile':
           'AI features are available only to users aged 18 or older. Your saved profile does not meet this requirement.',
       'premiumAiConditions':
@@ -51,6 +53,8 @@ class AiStrings {
           'AI is not enabled or is temporarily unavailable. Your saved data is unchanged.',
     },
     'ar': {
+      'simulatedBlocked':
+          'وصلت بيانات اختبار بدلاً من تحليل حقيقي، لذلك لم تُعرض. تواصل مع دعم BNYAD.',
       'adultProfile':
           'ميزات الذكاء الاصطناعي متاحة فقط لمن أعمارهم ١٨ عاماً أو أكثر. ملفك المحفوظ لا يستوفي هذا الشرط.',
       'premiumAiConditions':
@@ -101,6 +105,8 @@ class AiStrings {
           'الذكاء الاصطناعي غير مفعل أو غير متاح مؤقتاً. لم تتغير بياناتك المحفوظة.',
     },
     'ku': {
+      'simulatedBlocked':
+          'لەبری شیکردنەوەی ڕاستەقینە داتای تاقیکردنەوە گەیشت، بۆیە پیشان نەدرا. پەیوەندی بە پشتگیری BNYAD بکە.',
       'adultProfile':
           'تایبەتمەندییەکانی زیرەکیی دەستکرد تەنها بۆ کەسانی تەمەن ١٨ ساڵ یان زیاتر بەردەستن. تەمەنە هەڵگیراوەکەت ئەم مەرجە پڕ ناکاتەوە.',
       'premiumAiConditions':

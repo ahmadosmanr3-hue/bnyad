@@ -99,6 +99,7 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
     int? pendingIndex,
     Map<String, dynamic>? candidate,
     bool whole = false,
+    bool companion = false,
     String? observationQuery,
     String? catalogId,
   }) async {
@@ -133,12 +134,14 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
             );
             results.insert(0, suggested);
           }
-          final allowed = whole || draft.mode == 'dish'
+          final others = [
+            for (final (i, p) in draft.items.indexed)
+              if (i != index) p.food,
+          ];
+          final allowed = !companion && (whole || draft.mode == 'dish')
               ? results
               : results
-                    .where(
-                      (f) => !preparedScanCategories.contains(f.categoryId),
-                    )
+                    .where((f) => !scanFoodsOverlap([...others, f]))
                     .toList();
           return Padding(
             padding: EdgeInsets.only(
@@ -213,7 +216,7 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
       ),
     );
     if (chosen == null || !mounted) return;
-    final isWhole = whole || draft.mode == 'dish';
+    final isWhole = !companion && (whole || draft.mode == 'dish');
     if (isWhole && index == null && !await replaceList()) return;
     if (!mounted) return;
     final duplicate = draft.items.indexWhere(
@@ -242,7 +245,9 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
         title.text = draft.title;
       } else if (index != null) {
         draft.items[index] = portion;
+        draft.settleMode();
       } else {
+        draft.mode = 'components';
         draft.items.add(portion);
       }
       if (!isWhole && pendingIndex != null) {
@@ -827,7 +832,10 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
                 IconButton(
                   key: ValueKey('scan-remove-$i'),
                   tooltip: s.remove,
-                  onPressed: () => change(() => draft.items.removeAt(i)),
+                  onPressed: () => change(() {
+                    draft.items.removeAt(i);
+                    draft.settleMode();
+                  }),
                   icon: const Icon(Icons.close, size: 20),
                 ),
               ],
@@ -1026,13 +1034,19 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
                             ScrollViewKeyboardDismissBehavior.onDrag,
                         children: [
                           if (widget.simulated)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
+                            Container(
+                              key: const ValueKey('scan-simulated'),
+                              margin: const EdgeInsets.only(bottom: 12),
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: colors.errorContainer,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
                               child: Text(
-                                s.tr(
-                                  'SIMULATED AI · test data',
-                                  'ذكاء اصطناعي محاكى · بيانات اختبار',
-                                  'زیرەکی دەستکردی لاساییکراوە · داتای تاقیکردنەوە',
+                                s.simulated,
+                                style: TextStyle(
+                                  color: colors.onErrorContainer,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
@@ -1262,6 +1276,16 @@ class _ScanResultEditorState extends State<ScanResultEditor> {
                               draft.mode == 'dish' ? s.choose : s.add,
                             ),
                           ),
+                          if (draft.mode == 'dish' && draft.items.isNotEmpty)
+                            TextButton.icon(
+                              key: const ValueKey('scan-add-side'),
+                              style: TextButton.styleFrom(
+                                foregroundColor: accent,
+                              ),
+                              onPressed: () => choose(companion: true),
+                              icon: const Icon(Icons.local_drink_outlined),
+                              label: Text(s.addSide),
+                            ),
                           if (draft.items.isNotEmpty &&
                               draft.visualKind != null)
                             ExpansionTile(

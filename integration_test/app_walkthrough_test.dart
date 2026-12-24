@@ -39,6 +39,7 @@ void main() {
     demo.data['consent'] = true;
     await demo.persist();
     final api = ApiService(
+      allowSimulatedAi: true,
       baseUrl: DemoBackend.baseUrl,
       storage: DemoStorage(prefs),
       client: demo.client,
@@ -83,6 +84,16 @@ void main() {
     }
 
     await capture('home');
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -620),
+    );
+    await capture('home-lower');
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, 900),
+    );
+    await frames(tester, 5);
     navigator.push(
       MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
     );

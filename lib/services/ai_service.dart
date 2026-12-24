@@ -166,6 +166,7 @@ class AiService {
       'recognitionVersion': 2,
       'visualBreakdown': true,
       'estimatePortions': true,
+      'mealItems': true,
       'image': _image(imageBytes),
       if (container != null && container.isNotEmpty) 'container': container,
       if (sideImageBytes != null) 'secondImage': _image(sideImageBytes),

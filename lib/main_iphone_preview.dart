@@ -58,6 +58,7 @@ Future<void> runNativeOfflinePreview() async {
     await healthProfile.restore();
     UrlLauncherPlatform.instance = DemoUrlLauncher();
     final api = ApiService(
+      allowSimulatedAi: true,
       baseUrl: DemoBackend.baseUrl,
       aiEnabled: false,
       storage: DemoStorage(preferences),

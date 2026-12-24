@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:nutrify/screens/meal_camera.dart';
 import 'package:nutrify/models/scan_meal_draft.dart';
 import 'package:nutrify/screens/scan_result_editor.dart';
@@ -8,6 +9,7 @@ import 'package:nutrify/models/meal.dart';
 import 'package:nutrify/widgets/ai_consent.dart';
 import 'package:nutrify/utils/ai_strings.dart';
 import 'package:flutter/material.dart';
+import 'package:nutrify/l10n/localized_numbers.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:nutrify/providers/app_state.dart';
@@ -18,8 +20,13 @@ import 'package:nutrify/utils/ai_trilingual_strings.dart';
 import 'package:nutrify/services/camera_access.dart';
 
 class ScannerScreen extends StatefulWidget {
-  const ScannerScreen({super.key, this.picker});
+  const ScannerScreen({
+    super.key,
+    this.picker,
+    this.retryDelay = const Duration(minutes: 1),
+  });
   final ImagePicker? picker;
+  final Duration retryDelay;
 
   @override
   State<ScannerScreen> createState() => _ScannerScreenState();
@@ -37,6 +44,27 @@ class _ScannerScreenState extends State<ScannerScreen> {
   (Uint8List, Uint8List?, Map<String, double>?)? _retryPhotos;
   double? _weighedGrams;
   String? _error;
+  Uint8List? _scannedPhoto;
+  // A failed attempt still counts toward the server's one-minute limit, so an
+  // immediate retry could only be refused.
+  Timer? _retryTimer;
+  int _retrySeconds = 0;
+
+  void _holdRetry() {
+    _retryTimer?.cancel();
+    _retrySeconds = widget.retryDelay.inSeconds;
+    if (_retrySeconds <= 0) return;
+    _retryTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted || --_retrySeconds <= 0) timer.cancel();
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _retryTimer?.cancel();
+    super.dispose();
+  }
 
   Future<void> _reviewScan({Uint8List? photo}) async {
     final state = context.read<AppState>();
@@ -58,7 +86,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
           builder: (_, current, _) => current.sessionAccountId != owner
               ? const Scaffold(body: Center(child: BackButton()))
               : ScanResultEditor(
-                  photo: photo,
+                  photo: photo ?? _scannedPhoto,
                   draft: draft,
                   foods: current.catalog.foods,
                   disabled: current.catalog.disabled,
@@ -251,13 +279,20 @@ class _ScannerScreenState extends State<ScannerScreen> {
       }
       setState(() {
         if (result == null) {
-          _error = state.aiErrorCode == 'unavailable'
-              ? ScanResultStrings(state.lang).tr(
-                  'Meal analysis is unavailable right now. Nothing was logged.',
-                  'تحليل الوجبة غير متاح حالياً. لم تُسجّل الوجبة.',
-                  'شیکردنەوەی ژەم لە ئێستادا بەردەست نییە. هیچ ژەمێک تۆمار نەکرا.',
-                )
-              : AiStrings.get(state.lang, state.aiErrorCode);
+          final s = ScanResultStrings(state.lang);
+          _error = switch (state.aiErrorCode) {
+            'unavailable' => s.tr(
+              'Meal analysis is unavailable right now. Nothing was logged.',
+              'تحليل الوجبة غير متاح حالياً. لم تُسجّل الوجبة.',
+              'شیکردنەوەی ژەم لە ئێستادا بەردەست نییە. هیچ ژەمێک تۆمار نەکرا.',
+            ),
+            'invalidResult' => s.tr(
+              'The photo could not be read reliably. Nothing was logged. Try again, or take a clearer photo from above.',
+              'تعذرت قراءة الصورة بشكل موثوق. لم يُسجّل شيء. أعد المحاولة أو التقط صورة أوضح من الأعلى.',
+              'وێنەکە بە باشی نەخوێندرایەوە. هیچ تۆمار نەکرا. دووبارە هەوڵ بدەرەوە یان لە سەرەوە وێنەیەکی ڕوونتر بگرە.',
+            ),
+            final code => AiStrings.get(state.lang, code),
+          };
           _scannedFood = null;
           _scanDraft = null;
           if ([
@@ -265,12 +300,15 @@ class _ScannerScreenState extends State<ScannerScreen> {
             'providerQuota',
             'rateLimit',
             'quota',
+            'invalidResult',
           ].contains(state.aiErrorCode)) {
+            _holdRetry();
             _retryPhotos = (bytes, side, container);
           }
         } else {
           _retryPhotos = null;
           _scannedFood = result;
+          _scannedPhoto = bytes;
           _scanOwner = owner;
           _weighedGrams = container?['foodGrams'];
           _scanDraft = null;
@@ -392,6 +430,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
       _retryPhotos = null;
       _analyzingPhoto = null;
       _scannedFood = null;
+      _scannedPhoto = null;
       _scanDraft = null;
     }
 
@@ -466,11 +505,16 @@ class _ScannerScreenState extends State<ScannerScreen> {
                       const SizedBox(height: 8),
                       FilledButton.icon(
                         key: const ValueKey('retry-meal-analysis'),
-                        onPressed: _selecting || _isAnalyzing
+                        onPressed:
+                            _selecting || _isAnalyzing || _retrySeconds > 0
                             ? null
                             : _retryMeal,
                         icon: const Icon(Icons.refresh),
-                        label: Text(t.tryAgain),
+                        label: Text(
+                          _retrySeconds > 0
+                              ? '${t.tryAgain} · ${ltrFragment('$_retrySeconds')}'
+                              : t.tryAgain,
+                        ),
                       ),
                     ],
                   ],

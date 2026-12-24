@@ -115,7 +115,7 @@ void main() {
         'recognitionVersion',
         'visualBreakdown',
         'estimatePortions',
-
+        'mealItems',
         'image',
       });
       expect(r.body.contains('API_KEY'), false);

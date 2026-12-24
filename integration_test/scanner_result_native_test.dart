@@ -82,6 +82,7 @@ void main() {
       return backend.handle(request);
     });
     final api = ApiService(
+      allowSimulatedAi: true,
       baseUrl: DemoBackend.baseUrl,
       storage: DemoStorage(prefs),
       client: client,
@@ -112,6 +113,7 @@ void main() {
         builder: (_) => Scaffold(
           body: ScannerScreen(
             picker: photos.LocalFixturePicker(licensedDolmaPhoto),
+            retryDelay: Duration.zero,
           ),
         ),
       ),
@@ -315,6 +317,7 @@ void main() {
     // Recreate the backend, session and app state as on an app restart.
     final restarted = DemoBackend(prefs);
     final restartedApi = ApiService(
+      allowSimulatedAi: true,
       baseUrl: DemoBackend.baseUrl,
       storage: DemoStorage(prefs),
       client: restarted.client,

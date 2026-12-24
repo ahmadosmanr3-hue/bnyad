@@ -22,12 +22,22 @@ class ScanResultStrings {
   String get dish => tr('Whole dish', 'طبق كامل', 'خواردنی تەواو');
   String get components => tr('Components', 'مكونات', 'پێکهاتەکان');
   String get modeHint => tr(
-    'Use a whole dish OR its individual components. No verified ingredient recipe is available for prepared dishes.',
-    'استخدم الطبق الكامل أو مكوناته الفردية. لا تتوفر وصفة مكونات موثقة للأطباق الجاهزة.',
-    'خواردنی تەواو یان پێکهاتەکانی بەکاربهێنە. ڕەچەتەی پێکهاتەی پشتڕاستکراوە بۆ خواردنە ئامادەکراوەکان بەردەست نییە.',
+    'Use a whole dish OR its own ingredients, never both. Separate sides and drinks can be added. No verified ingredient recipe is available for prepared dishes.',
+    'استخدم الطبق الكامل أو مكوناته، وليس كليهما. يمكن إضافة الأطباق الجانبية والمشروبات. لا تتوفر وصفة مكونات موثقة للأطباق الجاهزة.',
+    'خواردنی تەواو یان پێکهاتەکانی بەکاربهێنە، نەک هەردووکیان. دەتوانیت خواردنی لاوەکی و خواردنەوە زیاد بکەیت. ڕەچەتەی پێکهاتەی پشتڕاستکراوە بۆ خواردنە ئامادەکراوەکان بەردەست نییە.',
   );
   String get choose => tr('Choose food', 'اختر الطعام', 'خواردن هەڵبژێرە');
   String get add => tr('Add component', 'إضافة مكون', 'پێکهاتە زیاد بکە');
+  String get addSide => tr(
+    'Add a side or drink',
+    'إضافة طبق جانبي أو مشروب',
+    'خواردنی لاوەکی یان خواردنەوە زیاد بکە',
+  );
+  String get simulated => tr(
+    'SIMULATED AI · test data. This is a scripted example, not a reading of your photo.',
+    'ذكاء اصطناعي محاكى · بيانات اختبار. هذا مثال مُعد مسبقاً وليس قراءة لصورتك.',
+    'زیرەکی دەستکردی لاساییکراوە · داتای تاقیکردنەوە. ئەمە نموونەیەکی ئامادەکراوە، نەک خوێندنەوەی وێنەکەت.',
+  );
   String get change => tr('Change food', 'تغيير الطعام', 'خواردن بگۆڕە');
   String get remove => tr('Remove', 'إزالة', 'لابردن');
   String get portion => tr('Edit portion', 'تعديل الحصة', 'پشکەکە ڕێک بخە');
