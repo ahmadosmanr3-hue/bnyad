@@ -26,6 +26,7 @@ import 'package:nutrify/widgets/auth_gate.dart';
 import 'package:nutrify/config/private_keys.dart' as private_keys;
 import 'package:nutrify/constants/app_branding.dart';
 import 'package:nutrify/widgets/app_logo.dart';
+import 'package:nutrify/widgets/adaptive_layout.dart';
 
 void main() async {
   await runBnyad();
@@ -168,7 +169,7 @@ class _BnyadAppState extends State<BnyadApp> with WidgetsBindingObserver {
           data: media.copyWith(
             textScaler: media.textScaler.clamp(
               minScaleFactor: 0.85,
-              maxScaleFactor: 1.15,
+              maxScaleFactor: 2.0,
             ),
           ),
           child: Directionality(
@@ -257,6 +258,7 @@ class _MainShell extends StatelessWidget {
     final state = context.watch<AppState>();
     final t = state.t;
     final isDark = state.isDark;
+    final expanded = MediaQuery.sizeOf(context).width >= 840;
 
     final screens = [
       const SettingsScreen(),
@@ -440,16 +442,63 @@ class _MainShell extends StatelessWidget {
               ),
             ),
           Expanded(
-            child: IndexedStack(index: state.activeTab, children: screens),
+            child: Row(
+              children: [
+                if (expanded)
+                  NavigationRail(
+                    selectedIndex: state.activeTab,
+                    onDestinationSelected: state.setActiveTab,
+                    labelType: MediaQuery.sizeOf(context).height < 600
+                        ? NavigationRailLabelType.selected
+                        : NavigationRailLabelType.all,
+                    destinations: [
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.settings_outlined),
+                        label: Text(t.settings),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.restaurant_outlined),
+                        label: Text(t.foodLog),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.dashboard_outlined),
+                        label: Text(t.dashboard),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.add_circle_outline),
+                        label: Text(t.mealPlan),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.camera_alt_outlined),
+                        label: Text(t.foodScanner),
+                      ),
+                    ],
+                  ),
+                Expanded(
+                  child: IndexedStack(
+                    index: state.activeTab,
+                    children: [
+                      for (var i = 0; i < screens.length; i++)
+                        AdaptivePage(
+                          maxWidth: i == 0 || i == 4 ? 760 : 1200,
+                          child: screens[i],
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
-      bottomNavigationBar: AppBottomNav(
-        selectedIndex: state.activeTab,
-        onDestinationSelected: state.setActiveTab,
-        t: t,
-        isDark: isDark,
-      ),
+      bottomNavigationBar: expanded
+          ? null
+          : AppBottomNav(
+              selectedIndex: state.activeTab,
+              onDestinationSelected: state.setActiveTab,
+              t: t,
+              isDark: isDark,
+            ),
     );
   }
 }

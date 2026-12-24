@@ -801,26 +801,18 @@ class _MacrosCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+            Wrap(
+              spacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.end,
               children: [
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      value,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        color: isDark ? Colors.white : const Color(0xFF1E293B),
-                      ),
-                    ),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    color: isDark ? Colors.white : const Color(0xFF1E293B),
                   ),
                 ),
-                const SizedBox(width: 4),
                 Text(
                   unit,
                   style: TextStyle(
@@ -1740,31 +1732,33 @@ class _AccountCardState extends State<_AccountCard> {
                     ],
                   ),
                 ),
-                OutlinedButton.icon(
-                  onPressed: () => widget.state.logout(),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: isDark
-                        ? const Color(0xFFCBD5E1)
-                        : const Color(0xFF475569),
-                    side: BorderSide(
-                      color: isDark
-                          ? const Color(0xFF334155)
-                          : const Color(0xFFE2E8F0),
+                Flexible(
+                  child: OutlinedButton.icon(
+                    onPressed: () => widget.state.logout(),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: isDark
+                          ? const Color(0xFFCBD5E1)
+                          : const Color(0xFF475569),
+                      side: BorderSide(
+                        color: isDark
+                            ? const Color(0xFF334155)
+                            : const Color(0xFFE2E8F0),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                  ),
-                  icon: const Icon(Icons.logout_rounded, size: 16),
-                  label: Text(
-                    t.logout,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                    icon: const Icon(Icons.logout_rounded, size: 16),
+                    label: Text(
+                      t.logout,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),

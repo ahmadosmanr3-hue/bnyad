@@ -32,6 +32,11 @@ void main() {
         expect(() => check(config), returnsNormally);
       },
     );
+    test('$platform rejects a demo public SDK key even with a valid prefix',(){
+      final name=platform=='ios'?'RC_IOS_PUBLIC_KEY':'RC_ANDROID_PUBLIC_KEY';
+      final prefix=platform=='ios'?'appl_':'goog_';
+      expect(()=>check({...config,name:'${prefix}demo_placeholder_api_key'}),throwsFormatException);
+    });
     test(
       '$platform rejects local API, mock entry points and server secrets without printing values',
       () {

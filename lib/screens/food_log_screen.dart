@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:nutrify/widgets/adaptive_layout.dart';
 import 'package:nutrify/widgets/food_favorite_button.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrify/l10n/localized_numbers.dart';
@@ -309,6 +310,7 @@ class _FoodLogScreenState extends State<FoodLogScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 1100),
       backgroundColor: Colors.transparent,
       builder: (ctx) => _FoodSearchSheet(
         state: state,
@@ -325,6 +327,7 @@ class _FoodLogScreenState extends State<FoodLogScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 1100),
       backgroundColor: Colors.transparent,
       builder: (ctx) => _FavoritesSheet(state: state),
     );
@@ -926,7 +929,7 @@ class _FoodSearchSheetState extends State<_FoodSearchSheet> {
                     ],
                   ),
                 )
-              : ListView.builder(
+              : AdaptiveResults(
                   itemCount: filtered.length,
                   itemBuilder: (_, i) {
                     final row = filtered[i];
@@ -1448,7 +1451,21 @@ class _FoodSearchSheetState extends State<_FoodSearchSheet> {
                 tilePadding: EdgeInsets.zero,
                 visualDensity: VisualDensity.compact,
                 title: Text(
-                  food.source['type'] == 'usda'
+                  food.source['type'] == 'manufacturer'
+                      ? foodText(
+                          state.lang,
+                          'Manufacturer label · check region',
+                          'ملصق الشركة · تحقق من البلد',
+                          'لیبڵی بەرهەمهێنەر · ناوچە بپشکنە',
+                        )
+                      : food.source['type'] == 'government'
+                      ? foodText(
+                          state.lang,
+                          'Government food reference',
+                          'مرجع غذائي حكومي',
+                          'سەرچاوەی فەرمیی خۆراک',
+                        )
+                      : food.source['type'] == 'usda'
                       ? 'USDA · ${foodText(state.lang, 'generic reference', 'مرجع عام', 'سەرچاوەی گشتی')}'
                       : foodText(
                           state.lang,
@@ -1462,7 +1479,11 @@ class _FoodSearchSheetState extends State<_FoodSearchSheet> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Text(
-                      food.source['type'] == 'usda'
+                      food.source['type'] == 'manufacturer'
+                          ? '${food.source['brand']} · ${food.source['region']}\n${foodText(state.lang, 'Values depend on country and formula. Check your label; measured amounts are not package-size claims.', 'تختلف القيم حسب البلد والتركيبة. تحقق من الملصق؛ الكميات المقاسة لا تعني حجم العبوة.', 'بەهاکان بە پێی وڵات و پێکهاتە دەگۆڕن. لیبڵەکە بپشکنە؛ بڕی پێوراو واتای قەبارەی پاکەت نییە.')}\n${food.source['description']}\n${food.source['url']}'
+                          : food.source['type'] == 'government'
+                          ? '${food.source['description']}\n${food.source['url']}'
+                          : food.source['type'] == 'usda'
                           ? '${foodText(state.lang, 'USDA FoodData Central, SR Legacy. Not a brand-specific value.', 'بيانات USDA العامة، وليست خاصة بعلامة تجارية.', 'داتای گشتیی USDA؛ تایبەت بە براندێک نییە.')}\n${food.source['fdcId']} · ${food.source['description']}'
                           : foodText(
                               state.lang,

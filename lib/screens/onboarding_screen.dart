@@ -83,32 +83,32 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   Map<String, dynamic> _collectProfile() => {
-        'weight': _weight,
-        'height': _height,
-        'age': _age,
-        'gender': _gender,
-        'activity': _activity,
-        'goal': _goal,
-        'disabilities': <String>[],
-        'sicknesses': _sicknesses,
-        'allergies': _allergies,
-        'targetWeight': _targetWeight,
-        'pace': 'moderate',
-        'pregnancyStatus': 'none',
-        'dietaryPattern': _dietaryPattern,
-        'dislikedFoods': <String>[],
-        'cuisinePreference': _cuisinePreference,
-        'mealsPerDay': _mealsPerDay,
-        'fastingWindow': 'fastingNone',
-        'sleepHours': 7.0,
-        'stressLevel': 'stressMedium',
-        'medications': '',
-        'workoutDaysPerWeek': _workoutDays,
-        'workoutType': _workoutType,
-        'cookingSkill': 'cookingIntermediate',
-        'cookingTime': 'cookingTimeUnder30',
-        if (_aiWaterTargetMl != null) 'waterTargetMl': _aiWaterTargetMl,
-      };
+    'weight': _weight,
+    'height': _height,
+    'age': _age,
+    'gender': _gender,
+    'activity': _activity,
+    'goal': _goal,
+    'disabilities': <String>[],
+    'sicknesses': _sicknesses,
+    'allergies': _allergies,
+    'targetWeight': _targetWeight,
+    'pace': 'moderate',
+    'pregnancyStatus': 'none',
+    'dietaryPattern': _dietaryPattern,
+    'dislikedFoods': <String>[],
+    'cuisinePreference': _cuisinePreference,
+    'mealsPerDay': _mealsPerDay,
+    'fastingWindow': 'fastingNone',
+    'sleepHours': 7.0,
+    'stressLevel': 'stressMedium',
+    'medications': '',
+    'workoutDaysPerWeek': _workoutDays,
+    'workoutType': _workoutType,
+    'cookingSkill': 'cookingIntermediate',
+    'cookingTime': 'cookingTimeUnder30',
+    if (_aiWaterTargetMl != null) 'waterTargetMl': _aiWaterTargetMl,
+  };
 
   Future<void> _generatePlan() async {
     setState(() {
@@ -236,40 +236,40 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                               ),
                             ),
                             const SizedBox(width: 8),
-                            _buildLangMenu(state, t, isDark),
+                            Flexible(child: _buildLangMenu(state, t, isDark)),
                           ],
                         ),
-                    if (!_loading && !_finished) ...[
-                      const SizedBox(height: 20),
-                      _buildProgressHeader(t, isDark),
-                      const SizedBox(height: 20),
-                    ],
-                    if (_loading) _buildLoading(t, isDark),
-                    if (_finished && _aiGoals != null)
-                      _buildResults(state, t, isDark),
-                    if (!_loading && _error != null) ...[
-                      const SizedBox(height: 16),
-                      _buildError(_error!, isDark),
-                    ],
-                    if (!_loading && !_finished) ...[
-                      FadeTransition(
-                        opacity: _fadeAnim,
-                        child: SlideTransition(
-                          position: Tween<Offset>(
-                            begin: const Offset(0.04, 0),
-                            end: Offset.zero,
-                          ).animate(_fadeAnim),
-                          child: _buildStep(t, isDark),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      _buildNavButtons(t, isDark, isRTL),
-                    ],
-                  ],
+                        if (!_loading && !_finished) ...[
+                          const SizedBox(height: 20),
+                          _buildProgressHeader(t, isDark),
+                          const SizedBox(height: 20),
+                        ],
+                        if (_loading) _buildLoading(t, isDark),
+                        if (_finished && _aiGoals != null)
+                          _buildResults(state, t, isDark),
+                        if (!_loading && _error != null) ...[
+                          const SizedBox(height: 16),
+                          _buildError(_error!, isDark),
+                        ],
+                        if (!_loading && !_finished) ...[
+                          FadeTransition(
+                            opacity: _fadeAnim,
+                            child: SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(0.04, 0),
+                                end: Offset.zero,
+                              ).animate(_fadeAnim),
+                              child: _buildStep(t, isDark),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          _buildNavButtons(t, isDark, isRTL),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          );
+              );
             },
           ),
         ),
@@ -285,13 +285,15 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              t.onboardStepOf(_step, _totalSteps),
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.5,
-                color: isDark ? AppTheme.slate400 : AppTheme.slate500,
+            Expanded(
+              child: Text(
+                t.onboardStepOf(_step, _totalSteps),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                  color: isDark ? AppTheme.slate400 : AppTheme.slate500,
+                ),
               ),
             ),
             Text(
@@ -310,8 +312,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 6,
-            backgroundColor:
-                isDark ? AppTheme.slate700 : AppTheme.slate200,
+            backgroundColor: isDark ? AppTheme.slate700 : AppTheme.slate200,
             valueColor: const AlwaysStoppedAnimation(AppTheme.brandTeal),
           ),
         ),
@@ -343,18 +344,18 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               color: isDark ? AppTheme.slate300 : AppTheme.slate600,
             ),
             const SizedBox(width: 6),
-            Text(
+            Flexible(child: Text(
               state.lang == 'en'
                   ? t.english
                   : state.lang == 'ar'
-                      ? t.arabic
-                      : t.kurdish,
+                  ? t.arabic
+                  : t.kurdish,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: isDark ? AppTheme.slate300 : AppTheme.slate600,
               ),
-            ),
+            )),
           ],
         ),
       ),
@@ -521,9 +522,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           _styledDropdown(
             label: t.workoutType,
             value: _workoutType,
-            options: {
-              for (final k in workoutTypeList) k: t.getWorkoutType(k),
-            },
+            options: {for (final k in workoutTypeList) k: t.getWorkoutType(k)},
             isDark: isDark,
             onChanged: (v) => setState(() => _workoutType = v),
           ),
@@ -667,11 +666,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         _styledDropdown(
           label: t.mealsPerDay,
           value: _mealsPerDayKey(),
-          options: {
-            for (final k in mealsPerDayList) k: t.getMealsPerDay(k),
-          },
+          options: {for (final k in mealsPerDayList) k: t.getMealsPerDay(k)},
           isDark: isDark,
-          onChanged: (v) => setState(() => _mealsPerDay = _mealsPerDayFromKey(v)),
+          onChanged: (v) =>
+              setState(() => _mealsPerDay = _mealsPerDayFromKey(v)),
         ),
         const SizedBox(height: 16),
         _infoCard(
@@ -725,7 +723,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               ),
               label: Text(t.back, maxLines: 1, overflow: TextOverflow.ellipsis),
               style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 14,
+                  horizontal: 8,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
                 ),
@@ -963,7 +964,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: isDark ? AppTheme.brandGreenLight : AppTheme.brandTealDark,
+                color: isDark
+                    ? AppTheme.brandGreenLight
+                    : AppTheme.brandTealDark,
               ),
             ),
           ),
@@ -983,22 +986,42 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: isDark ? AppTheme.rose.withValues(alpha: 0.9) : AppTheme.rose,
+                color: isDark
+                    ? AppTheme.rose.withValues(alpha: 0.9)
+                    : AppTheme.rose,
               ),
             ),
           ),
           const SizedBox(height: 20),
           Row(
             children: [
-              _goalBox(t.calories, _aiGoals!.calories, t.kcal, AppTheme.brandTeal, isDark),
+              _goalBox(
+                t.calories,
+                _aiGoals!.calories,
+                t.kcal,
+                AppTheme.brandTeal,
+                isDark,
+              ),
               const SizedBox(width: 8),
-              _goalBox(t.protein, _aiGoals!.protein, t.grams, AppTheme.rose, isDark),
+              _goalBox(
+                t.protein,
+                _aiGoals!.protein,
+                t.grams,
+                AppTheme.rose,
+                isDark,
+              ),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              _goalBox(t.carbs, _aiGoals!.carbs, t.grams, AppTheme.brandGold, isDark),
+              _goalBox(
+                t.carbs,
+                _aiGoals!.carbs,
+                t.grams,
+                AppTheme.brandGold,
+                isDark,
+              ),
               const SizedBox(width: 8),
               _goalBox(t.fat, _aiGoals!.fat, t.grams, AppTheme.emerald, isDark),
             ],
@@ -1309,12 +1332,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     );
   }
 
-  Widget _genderButton(
-    String label,
-    String value,
-    IconData icon,
-    bool isDark,
-  ) {
+  Widget _genderButton(String label, String value, IconData icon, bool isDark) {
     final isSelected = _gender == value;
     return GestureDetector(
       onTap: () => setState(() => _gender = value),
@@ -1329,7 +1347,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               : null,
           color: isSelected
               ? null
-              : (isDark ? AppTheme.navy700.withValues(alpha: 0.45) : AppTheme.slate100),
+              : (isDark
+                    ? AppTheme.navy700.withValues(alpha: 0.45)
+                    : AppTheme.slate100),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected
@@ -1386,8 +1406,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           color: isSelected
               ? AppTheme.brandTeal.withValues(alpha: isDark ? 0.18 : 0.1)
               : (isDark
-                  ? AppTheme.navy700.withValues(alpha: 0.4)
-                  : Colors.white),
+                    ? AppTheme.navy700.withValues(alpha: 0.4)
+                    : Colors.white),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected
@@ -1482,8 +1502,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           color: isSelected
               ? null
               : (isDark
-                  ? AppTheme.navy700.withValues(alpha: 0.4)
-                  : Colors.white),
+                    ? AppTheme.navy700.withValues(alpha: 0.4)
+                    : Colors.white),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected
@@ -1492,7 +1512,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             width: isSelected ? 2 : 1,
           ),
           boxShadow: isSelected
-              ? [BoxShadow(color: accent.withValues(alpha: 0.3), blurRadius: 14)]
+              ? [
+                  BoxShadow(
+                    color: accent.withValues(alpha: 0.3),
+                    blurRadius: 14,
+                  ),
+                ]
               : null,
         ),
         child: Column(
@@ -1608,10 +1633,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               ),
               items: options.entries
                   .map(
-                    (e) => DropdownMenuItem(
-                      value: e.key,
-                      child: Text(e.value),
-                    ),
+                    (e) => DropdownMenuItem(value: e.key, child: Text(e.value)),
                   )
                   .toList(),
               onChanged: (v) {

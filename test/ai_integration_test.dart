@@ -105,7 +105,8 @@ void main() {
       expect(r.headers['Authorization'], 'Bearer fixture-token');
       final body = jsonDecode(r.body) as Map<String, dynamic>;
       expect(body['operation'], 'food');
-      expect((body['input'] as Map).keys.toSet(), {'image'});
+      expect((body['input'] as Map).keys.toSet(), {'image', 'supportsVolume'});
+      expect(body['input']['supportsVolume'], true);
       expect(r.body.contains('API_KEY'), false);
       expect(r.body.contains('dailyCalories'), false);
     },

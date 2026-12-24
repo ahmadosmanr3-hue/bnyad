@@ -425,62 +425,68 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                   ),
                 ),
               ),
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: _loading ? null : () => _generate(state),
-                  borderRadius: BorderRadius.circular(18),
-                  child: Ink(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      gradient: LinearGradient(
-                        colors: _loading
-                            ? [AppTheme.slate600, AppTheme.slate700]
-                            : [AppTheme.indigoLight, AppTheme.indigoDark],
+              Flexible(
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: _loading ? null : () => _generate(state),
+                    borderRadius: BorderRadius.circular(18),
+                    child: Ink(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
                       ),
-                      boxShadow: _loading
-                          ? null
-                          : [
-                              BoxShadow(
-                                color: AppTheme.indigo.withValues(alpha: 0.35),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        gradient: LinearGradient(
+                          colors: _loading
+                              ? [AppTheme.slate600, AppTheme.slate700]
+                              : [AppTheme.indigoLight, AppTheme.indigoDark],
+                        ),
+                        boxShadow: _loading
+                            ? null
+                            : [
+                                BoxShadow(
+                                  color: AppTheme.indigo.withValues(
+                                    alpha: 0.35,
+                                  ),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_loading)
+                            const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
                               ),
-                            ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (_loading)
-                          const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
+                            )
+                          else
+                            const Icon(
+                              Icons.auto_fix_high_rounded,
+                              size: 18,
                               color: Colors.white,
                             ),
-                          )
-                        else
-                          const Icon(
-                            Icons.auto_fix_high_rounded,
-                            size: 18,
-                            color: Colors.white,
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              plan != null ? t.regenerate : t.generatePlan,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 12,
+                                color: Colors.white,
+                                letterSpacing: 0.2,
+                              ),
+                            ),
                           ),
-                        const SizedBox(width: 8),
-                        Text(
-                          plan != null ? t.regenerate : t.generatePlan,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 12,
-                            color: Colors.white,
-                            letterSpacing: 0.2,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),

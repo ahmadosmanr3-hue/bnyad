@@ -16,6 +16,7 @@ Future<void> showPremiumPaywall(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    constraints: const BoxConstraints(maxWidth: 720),
     backgroundColor: Colors.transparent,
     builder: (_) => const _PremiumPaywallSheet(),
   );

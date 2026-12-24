@@ -27,10 +27,10 @@ void main() {
     FoodItem.catalogOverrides = {};
   });
   test(
-    'all 829 records parse, nutrition bases remain finite and trilingual',
+    'all reviewed records parse, nutrition bases remain finite and trilingual',
     () {
-      expect(catalog.foods.length, 829);
-      expect(catalog.categories.length, 49);
+      expect(catalog.foods.length, 927);
+      expect(catalog.categories.length, 53);
       for (final food in catalog.foods.values) {
         expect(food.isTrilingual, true);
         expect(food.nutritionReferenceG, greaterThan(0));
@@ -107,7 +107,7 @@ void main() {
         }),
         throwsFormatException,
       );
-      expect(catalog.foods.length, 829);
+      expect(catalog.foods.length, 927);
     },
   );
   test(

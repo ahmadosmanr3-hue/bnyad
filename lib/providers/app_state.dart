@@ -306,6 +306,9 @@ class AppState extends ChangeNotifier {
       keys.map((k) => t.getAllergy(k)).join(', ');
   bool get isRTL => _lang == 'ar' || (_lang == 'ku' || _lang == 'ckb');
   AiService get ai => AiService(api: _apiService);
+  int get otpRetryAfter => _apiService.otpRetryAfter;
+  String get otpChannel => _apiService.otpChannel;
+  bool get otpDeliveryUnknown => _apiService.otpDeliveryUnknown;
   FoodBarcodeService get barcodes => FoodBarcodeService(api: _apiService);
   String get aiErrorCode => _apiService.aiErrorCode;
   int? get sessionAccountId => _apiService.userId;

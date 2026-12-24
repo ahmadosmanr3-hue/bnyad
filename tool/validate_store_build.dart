@@ -53,7 +53,8 @@ void validateStoreBuild({
       : 'RC_ANDROID_PUBLIC_KEY';
   final prefix = platform == 'ios' ? 'appl_' : 'goog_';
   final key = defines[keyName] ?? '';
-  if (!RegExp('^$prefix[A-Za-z0-9_-]{15,}\$').hasMatch(key)) {
+  if (!RegExp('^$prefix[A-Za-z0-9_-]{15,}\$').hasMatch(key) ||
+      RegExp(r'demo|placeholder|example|YOUR',caseSensitive:false).hasMatch(key)) {
     throw FormatException(
       'Missing or invalid $keyName. Build with --dart-define-from-file=release-config.json.',
     );

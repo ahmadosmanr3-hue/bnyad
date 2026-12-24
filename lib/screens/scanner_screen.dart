@@ -12,19 +12,41 @@ import 'package:nutrify/models/log_entry.dart';
 import 'package:nutrify/theme/app_theme.dart';
 import 'package:nutrify/utils/ai_trilingual_strings.dart';
 import 'package:nutrify/services/camera_access.dart';
+import 'package:nutrify/l10n/localized_numbers.dart';
 
 class ScannerScreen extends StatefulWidget {
-  const ScannerScreen({super.key});
+  const ScannerScreen({super.key, this.imagePicker});
+  final ImagePicker? imagePicker;
 
   @override
   State<ScannerScreen> createState() => _ScannerScreenState();
 }
 
 class _ScannerScreenState extends State<ScannerScreen> {
-  final ImagePicker _picker = ImagePicker();
+  late final ImagePicker _picker = widget.imagePicker ?? ImagePicker();
   bool _isAnalyzing = false;
+  bool _savingScan = false;
   Map<String, dynamic>? _scannedFood;
   double _scanGrams = 100;
+  final List<Uint8List> _photos = [];
+  final _capacityController = TextEditingController();
+  String _containerKind = 'unknown';
+  bool _picking = false;
+
+  @override
+  void dispose() {
+    _capacityController.dispose();
+    super.dispose();
+  }
+
+  String _copy(String en, String ar, String ku) {
+    final lang = context.read<AppState>().lang;
+    return lang == 'ar'
+        ? ar
+        : lang == 'ku' || lang == 'ckb'
+        ? ku
+        : en;
+  }
 
   /// Per-ingredient grams when AI returns composite [components].
   List<double>? _componentGrams;
@@ -39,9 +61,15 @@ class _ScannerScreenState extends State<ScannerScreen> {
       _scanGrams = _componentGrams!.fold(0.0, (a, b) => a + b);
     } else {
       _componentGrams = null;
-      _scanGrams = 100;
+      _scanGrams =
+          (scan['estimated_amount'] as num?)?.toDouble() ??
+          (scan['estimated_grams'] as num?)?.toDouble() ??
+          100;
     }
   }
+
+  String _scanUnit(dynamic t) =>
+      _scannedFood?['amount_unit'] == 'ml' ? 'mL' : t.grams;
 
   ({int cal, int pro, int carb, int fat}) _scaledComponentMacros(
     Map<String, dynamic> component,
@@ -64,43 +92,97 @@ class _ScannerScreenState extends State<ScannerScreen> {
   String? _fridgeError;
   String _selectedMealType = 'lunch';
 
-  Future<void> _pickAndAnalyze(ImageSource source) async {
-    final state = context.read<AppState>();
-    if (source == ImageSource.camera &&
-        !await ensureCameraAccess(context, state.lang)) {
+  Future<void> _pickAndAnalyze(ImageSource source, {int? replaceIndex}) async {
+    if (_isAnalyzing ||
+        _picking ||
+        (replaceIndex == null && _photos.length >= 3)) {
       return;
     }
-    if (!mounted) return;
-    if (!await ensureAiConsent(context, state) || !mounted) return;
+    setState(() => _picking = true);
     try {
-      final XFile? image = await _picker.pickImage(
-        source: source,
-        maxWidth: 800,
-        maxHeight: 1600,
-        requestFullMetadata: false,
-        imageQuality: 80,
-      );
-      if (image == null || !mounted) return;
-
-      setState(() {
-        _isAnalyzing = true;
-        _scannedFood = null;
-        _error = null;
-      });
-
-      final bytes = await image.readAsBytes();
-      await _analyzeImage(bytes);
-    } catch (e) {
+      final state = context.read<AppState>();
+      if (source == ImageSource.camera &&
+          !await ensureCameraAccess(context, state.lang)) {
+        return;
+      }
       if (!mounted) return;
-      final state = Provider.of<AppState>(context, listen: false);
-      setState(() {
-        _error = state.t.scanFailed;
-        _isAnalyzing = false;
-      });
+      if (!await ensureAiConsent(context, state) || !mounted) return;
+      try {
+        final XFile? image = await _picker.pickImage(
+          source: source,
+          maxWidth: 800,
+          maxHeight: 1600,
+          requestFullMetadata: false,
+          imageQuality: 80,
+        );
+        if (image == null || !mounted) return;
+
+        setState(() {
+          _scannedFood = null;
+          _error = null;
+        });
+
+        final bytes = await image.readAsBytes();
+        if (!mounted) return;
+        if (bytes.length > 1048576) {
+          setState(
+            () => _error = _copy(
+              'Photo is too large. Choose a smaller image.',
+              'الصورة كبيرة جداً. اختر صورة أصغر.',
+              'وێنەکە زۆر گەورەیە. وێنەیەکی بچووکتر هەڵبژێرە.',
+            ),
+          );
+          return;
+        }
+        setState(() {
+          if (replaceIndex != null) {
+            _photos[replaceIndex] = bytes;
+          } else {
+            _photos.add(bytes);
+          }
+        });
+      } catch (e) {
+        if (!mounted) return;
+        final state = Provider.of<AppState>(context, listen: false);
+        setState(() {
+          _error = state.t.scanFailed;
+          _isAnalyzing = false;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _picking = false);
     }
   }
 
   Future<void> _analyzeImage(Uint8List bytes) async {
+    if (_isAnalyzing || _photos.isEmpty) return;
+    final capacity = parseLocalizedDouble(_capacityController.text);
+    if (_capacityController.text.trim().isNotEmpty &&
+        (capacity == null || capacity < 10 || capacity > 10000)) {
+      setState(
+        () => _error = _copy(
+          'Enter a capacity between 10 and 10,000 mL.',
+          'أدخل سعة بين 10 و10000 مل.',
+          'قەبارەی نێوان ١٠ و ١٠٠٠٠ مل بنووسە.',
+        ),
+      );
+      return;
+    }
+    if (_photos.fold<int>(0, (sum, photo) => sum + photo.length) > 2097152) {
+      setState(
+        () => _error = _copy(
+          'Combined photos must be smaller than 2 MB.',
+          'يجب أن يكون مجموع الصور أقل من 2 ميغابايت.',
+          'کۆی وێنەکان دەبێت کەمتر لە ٢ مێگابایت بێت.',
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _isAnalyzing = true;
+      _error = null;
+      _scannedFood = null;
+    });
     final state = Provider.of<AppState>(context, listen: false);
     final isOnline = await state.checkConnectivity();
     if (!mounted) return;
@@ -120,6 +202,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
       final df = g?.fat ?? 70;
       final result = await state.ai.analyzeFood(
         imageBytes: bytes,
+        additionalImages: _photos.skip(1).toList(),
+        container: {'kind': _containerKind, 'capacityMl': ?capacity},
         dailyCalories: dc,
         dailyProtein: dp,
         dailyCarbs: dcr,
@@ -311,7 +395,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: _isAnalyzing
+                    onPressed: _isAnalyzing || _picking || _photos.length >= 3
                         ? null
                         : () => _pickAndAnalyze(ImageSource.camera),
                     icon: _isAnalyzing
@@ -324,7 +408,15 @@ class _ScannerScreenState extends State<ScannerScreen> {
                             ),
                           )
                         : const Icon(Icons.camera_alt, size: 20),
-                    label: Text(t.startCamera),
+                    label: Text(
+                      _photos.isEmpty
+                          ? t.startCamera
+                          : _copy(
+                              'Add another angle',
+                              'أضف زاوية أخرى',
+                              'گۆشەیەکی تر زیاد بکە',
+                            ),
+                    ),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 18),
                       shape: RoundedRectangleBorder(
@@ -337,7 +429,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    onPressed: _isAnalyzing
+                    onPressed: _isAnalyzing || _picking || _photos.length >= 3
                         ? null
                         : () => _pickAndAnalyze(ImageSource.gallery),
                     icon: const Icon(Icons.upload, size: 20),
@@ -356,6 +448,170 @@ class _ScannerScreenState extends State<ScannerScreen> {
                     ),
                   ),
                 ),
+                if (_photos.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    _copy(
+                      'One meal, up to three angles. Add an optional side photo to show container depth.',
+                      'وجبة واحدة، حتى ثلاث زوايا. أضف صورة جانبية اختيارية لإظهار عمق الوعاء.',
+                      'یەک ژەم، تا سێ گۆشە. وێنەیەکی لاوەکی بە ئارەزوو زیاد بکە بۆ پیشاندانی قووڵایی قاپ.',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      for (var i = 0; i < _photos.length; i++)
+                        SizedBox(
+                          width: 140,
+                          child: Column(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.memory(
+                                  _photos[i],
+                                  height: 120,
+                                  width: 140,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              Text(
+                                i == 0
+                                    ? _copy('Above', 'من الأعلى', 'لە سەرەوە')
+                                    : i == 1
+                                    ? _copy('Side', 'من الجانب', 'لە لاوە')
+                                    : _copy(
+                                        'Extra angle',
+                                        'زاوية إضافية',
+                                        'گۆشەی زیاتر',
+                                      ),
+                              ),
+                              Wrap(
+                                alignment: WrapAlignment.center,
+                                children: [
+                                  IconButton(
+                                    tooltip: _copy(
+                                      'Replace photo',
+                                      'استبدال الصورة',
+                                      'گۆڕینی وێنە',
+                                    ),
+                                    onPressed: _isAnalyzing || _picking
+                                        ? null
+                                        : () => _pickAndAnalyze(
+                                            ImageSource.gallery,
+                                            replaceIndex: i,
+                                          ),
+                                    icon: const Icon(
+                                      Icons.photo_library_outlined,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: _copy(
+                                      'Retake photo',
+                                      'أعد التقاط الصورة',
+                                      'دووبارە وێنە بگرە',
+                                    ),
+                                    onPressed: _isAnalyzing || _picking
+                                        ? null
+                                        : () => _pickAndAnalyze(
+                                            ImageSource.camera,
+                                            replaceIndex: i,
+                                          ),
+                                    icon: const Icon(Icons.camera_alt_outlined),
+                                  ),
+                                  IconButton(
+                                    tooltip: _copy(
+                                      'Remove photo',
+                                      'إزالة الصورة',
+                                      'لابردنی وێنە',
+                                    ),
+                                    onPressed: _isAnalyzing || _picking
+                                        ? null
+                                        : () => setState(() {
+                                            _photos.removeAt(i);
+                                            _scannedFood = null;
+                                          }),
+                                    icon: const Icon(Icons.close),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: _containerKind,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: _copy(
+                        'Container (optional)',
+                        'الوعاء (اختياري)',
+                        'قاپ (بە ئارەزوو)',
+                      ),
+                    ),
+                    items: [
+                      for (final entry in [
+                        ('unknown', 'Unknown', 'غير محدد', 'نەزانراو'),
+                        ('plate', 'Plate', 'طبق', 'دەوری'),
+                        ('bowl', 'Bowl', 'وعاء', 'کاسە'),
+                        ('cup', 'Cup', 'كوب', 'کوپ'),
+                        ('glass', 'Glass', 'كأس', 'پەرداخ'),
+                        ('can', 'Can', 'علبة', 'قوتوو'),
+                      ])
+                        DropdownMenuItem(
+                          value: entry.$1,
+                          child: Text(_copy(entry.$2, entry.$3, entry.$4)),
+                        ),
+                    ],
+                    onChanged: _isAnalyzing
+                        ? null
+                        : (value) => setState(
+                            () => _containerKind = value ?? 'unknown',
+                          ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _capacityController,
+                    enabled: !_isAnalyzing,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: _copy(
+                        'Known container capacity (mL), optional',
+                        'سعة الوعاء المعروفة (مل)، اختياري',
+                        'قەبارەی زانراوی قاپ (مل)، بە ئارەزوو',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    _copy(
+                      'Photo portions are estimates. You will confirm or edit quantities before saving.',
+                      'الحصص المصورة تقديرية. ستؤكد أو تعدل الكميات قبل الحفظ.',
+                      'بڕەکانی وێنە خەمڵاندنن. پێش پاشەکەوتکردن بڕەکان پشتڕاست دەکەیتەوە یان دەگۆڕیت.',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: _isAnalyzing || _picking
+                        ? null
+                        : () => _analyzeImage(_photos.first),
+                    icon: const Icon(Icons.auto_awesome),
+                    label: Text(
+                      _isAnalyzing
+                          ? _copy('Analyzing…', 'جارٍ التحليل…', 'شیکردنەوە…')
+                          : _copy(
+                              'Analyze this meal',
+                              'حلّل هذه الوجبة',
+                              'ئەم ژەمە شیکەرەوە',
+                            ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -630,12 +886,14 @@ class _ScannerScreenState extends State<ScannerScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
-                          onPressed: () async {
+                          onPressed: _savingScan ? null : () async {
+                            setState(()=>_savingScan=true);
+                            try {
                             if (!await confirmAiEstimate(
                                   context,
                                   state,
                                   details:
-                                      '$dishName\n${displayGrams.round()} ${t.grams}',
+                                      '$dishName\n${displayGrams.round()} ${_scanUnit(t)}',
                                 ) ||
                                 !mounted) {
                               return;
@@ -650,6 +908,9 @@ class _ScannerScreenState extends State<ScannerScreen> {
                                     ? dishName
                                     : t.unknownFood,
                                 amount: displayGrams,
+                                amountUnit: scan['amount_unit'] == 'ml'
+                                    ? 'ml'
+                                    : 'g',
                                 calories: calScaled,
                                 protein: proScaled,
                                 carbs: carbScaled,
@@ -669,10 +930,13 @@ class _ScannerScreenState extends State<ScannerScreen> {
                               _componentGrams = null;
                             });
                             state.setActiveTab(MainShellTab.foodLog);
+                            } finally {
+                              if(mounted)setState(()=>_savingScan=false);
+                            }
                           },
                           icon: const Icon(Icons.add, size: 20),
                           label: Text(
-                            '${t.logAsEaten} · ${displayGrams.round()} ${t.grams}',
+                            _savingScan ? _copy('Saving…','جارٍ الحفظ…','پاشەکەوتکردن…') : '${t.logAsEaten} · ${displayGrams.round()} ${_scanUnit(t)}',
                           ),
                         ),
                       ),
@@ -1222,8 +1486,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               Text(
                 t.barcodeAmountLabel,
@@ -1236,7 +1502,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                 ),
               ),
               Text(
-                '${_scanGrams.round()} ${t.grams}',
+                '${_scanGrams.round()} ${_scanUnit(t)}',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
@@ -1294,7 +1560,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                     ),
                   ),
                   child: Text(
-                    '$g${t.grams}',
+                    '$g${_scanUnit(t)}',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -1431,7 +1697,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                   child: Slider(
                     value: clamped,
                     min: 5,
-                    max: 500,
+                    max: 2000,
                     divisions: 99,
                     label: '${userGrams.round()} ${t.grams}',
                     onChanged: (v) => onGramsChanged(v.roundToDouble()),

@@ -360,25 +360,41 @@ class ApiService implements FavoritesApi {
 
   // ─── Auth ──────────────────────────────────────────
 
-  /// Asks the server to send an OTP SMS to [phone].
+  /// Requests verification over the server-configured messaging channel.
   /// Returns `null` on success or an error message string.
+  int otpRetryAfter = 60;
+  String otpChannel = 'whatsapp';
+  bool otpDeliveryUnknown = false;
   Future<String?> requestOtp(String phone, {String? password}) async {
+    otpDeliveryUnknown = false;
+    otpRetryAfter = 60;
     try {
-      final response = await _http.post(
-        Uri.parse('$baseUrl/auth/request-otp'),
-        headers: _headers,
-        body: jsonEncode({
-          'phone': phone,
-          if (password != null && password.isNotEmpty) 'password': password,
-        }),
-      );
+      final response = await _http
+          .post(
+            Uri.parse('$baseUrl/auth/request-otp'),
+            headers: _headers,
+            body: jsonEncode({
+              'phone': phone,
+              if (password != null && password.isNotEmpty) 'password': password,
+            }),
+          )
+          .timeout(const Duration(seconds: 25));
       final body = jsonDecode(response.body) as Map<String, dynamic>;
+      otpRetryAfter =
+          ((body['retry_after'] as num?)?.toInt() ??
+                  int.tryParse(response.headers['retry-after'] ?? '') ??
+                  60)
+              .clamp(1, 600);
       if (response.statusCode == 200 || response.statusCode == 201) {
+        otpChannel = body['channel']?.toString() ?? 'whatsapp';
+        otpDeliveryUnknown = body['delivery_status'] == 'unknown';
         return null;
       }
       return body['message']?.toString() ?? 'OTP request failed';
     } catch (e) {
-      debugPrint('requestOtp error: $e');
+      // A response may have been lost after the provider accepted the request.
+      // Do not resend automatically; permit entry of a code that still arrives.
+      otpDeliveryUnknown = true;
       return 'Network error — could not reach server.';
     }
   }
@@ -419,16 +435,18 @@ class ApiService implements FavoritesApi {
     String? name,
   }) async {
     try {
-      final response = await _http.post(
-        Uri.parse('$baseUrl/auth/verify-otp'),
-        headers: _headers,
-        body: jsonEncode({
-          'phone': phone,
-          'code': code,
-          if (password != null && password.isNotEmpty) 'password': password,
-          if (name != null && name.isNotEmpty) 'name': name,
-        }),
-      );
+      final response = await _http
+          .post(
+            Uri.parse('$baseUrl/auth/verify-otp'),
+            headers: _headers,
+            body: jsonEncode({
+              'phone': phone,
+              'code': code,
+              if (password != null && password.isNotEmpty) 'password': password,
+              if (name != null && name.isNotEmpty) 'name': name,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
       final body = jsonDecode(response.body) as Map<String, dynamic>;
 
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -452,7 +470,6 @@ class ApiService implements FavoritesApi {
       lastError = body['message']?.toString() ?? 'Verification failed';
       return null;
     } catch (e) {
-      debugPrint('verifyOtp error: $e');
       lastError = 'Network error — could not reach server.';
       return null;
     }
@@ -492,7 +509,6 @@ class ApiService implements FavoritesApi {
       lastError = body['message']?.toString() ?? 'Login failed';
       return null;
     } catch (e) {
-      debugPrint('loginWithPassword error: $e');
       lastError = 'Network error — could not reach server.';
       return null;
     }

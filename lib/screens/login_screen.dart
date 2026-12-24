@@ -8,6 +8,7 @@ import 'package:nutrify/l10n/app_localizations.dart';
 import 'package:nutrify/providers/app_state.dart';
 import 'package:nutrify/widgets/app_logo.dart';
 import 'package:nutrify/theme/app_theme.dart';
+import 'package:nutrify/utils/phone.dart';
 
 enum _AuthStep { welcome, phone, register, otp, guestName, loginPassword }
 
@@ -60,40 +61,21 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  String get _fullPhoneNumber {
-    var digits = normalizeDigits(
-      _phoneController.text,
-    ).replaceAll(RegExp(r'\D'), '');
-    if (digits.startsWith('0')) {
-      digits = digits.substring(1);
-    }
-    return '$_countryCode$digits';
-  }
+  String get _fullPhoneNumber => normalizePhone(_phoneController.text) ?? '';
 
   String get _displayPhoneNumber {
-    var digits = normalizeDigits(
-      _phoneController.text,
-    ).replaceAll(RegExp(r'\D'), '');
-    if (digits.startsWith('0')) {
-      digits = digits.substring(1);
-    }
-    if (digits.isEmpty) return _countryCode;
-    return ltrFragment('$_countryCode $digits');
+    return ltrFragment(_fullPhoneNumber);
   }
 
   bool _isValidPhone(String digits) {
-    var d = normalizeDigits(digits);
-    if (d.startsWith('0')) {
-      d = d.substring(1);
-    }
-    return d.length >= 9 && d.length <= 11;
+    return normalizePhone(digits) != null;
   }
 
   bool _isValidPassword(String password) => password.trim().length >= 6;
 
-  void _startResendCountdown() {
+  void _startResendCountdown([int seconds = 60]) {
     _resendTimer?.cancel();
-    setState(() => _resendSeconds = 60);
+    setState(() => _resendSeconds = seconds);
     _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
         timer.cancel();
@@ -109,81 +91,32 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _continueFromPhone(AppState state) async {
+    if (_loading) return;
     final t = state.t;
-    final digits = normalizeDigits(
-      _phoneController.text,
-    ).replaceAll(RegExp(r'\D'), '');
-    if (!_isValidPhone(digits)) {
+    if (!_isValidPhone(_phoneController.text)) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(t.invalidPhoneNumber)));
       return;
     }
 
-    setState(() => _loading = true);
-    final registered = await state.checkPhoneRegistered(_fullPhoneNumber);
-    if (!mounted) return;
-    setState(() => _loading = false);
-
-    if (registered == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(state.t.otpBackendPending)));
-      return;
-    }
-
-    setState(() => _isReturningUser = registered);
-
-    if (registered) {
-      if (_isRegisteringMode) {
-        // User clicked Register but account already exists, switch to Password Login
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(t.phoneAlreadyRegistered)));
-        setState(() {
-          _isRegisteringMode = false;
-          _step = _AuthStep.loginPassword;
-          _passwordController.clear();
-        });
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => _passwordFocus.requestFocus(),
-        );
-      } else {
-        setState(() {
-          _step = _AuthStep.loginPassword;
-          _passwordController.clear();
-        });
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => _passwordFocus.requestFocus(),
-        );
+    // Login/registration is selected by the person, never by an unauthenticated
+    // account-existence probe. The server resolves identity after verification.
+    setState(() {
+      _isReturningUser = !_isRegisteringMode;
+      _step = _isRegisteringMode ? _AuthStep.register : _AuthStep.loginPassword;
+      _passwordController.clear();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        (_isRegisteringMode ? _nameFocus : _passwordFocus).requestFocus();
       }
-    } else {
-      if (!_isRegisteringMode) {
-        // User clicked Login but account doesn't exist, switch to Register
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(t.phoneNotRegistered)));
-        setState(() {
-          _isRegisteringMode = true;
-          _step = _AuthStep.register;
-        });
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => _nameFocus.requestFocus(),
-        );
-      } else {
-        setState(() => _step = _AuthStep.register);
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => _nameFocus.requestFocus(),
-        );
-      }
-    }
+    });
   }
 
   Future<void> _sendOtp(AppState state) async {
-    final digits = normalizeDigits(
-      _phoneController.text,
-    ).replaceAll(RegExp(r'\D'), '');
-    if (!_isValidPhone(digits)) {
+    if (_loading || _resendSeconds > 0) return;
+    if (!_isValidPhone(_phoneController.text)) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(state.t.invalidPhoneNumber)));
@@ -196,6 +129,8 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _loading = false);
 
     if (err != null) {
+      if (state.otpDeliveryUnknown) setState(() => _step = _AuthStep.otp);
+      _startResendCountdown(state.otpRetryAfter);
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(state.t.localizeError(err))));
@@ -206,7 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _step = _AuthStep.otp;
       _otpController.clear();
     });
-    _startResendCountdown();
+    _startResendCountdown(state.otpRetryAfter);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _otpFocus.requestFocus(),
     );
@@ -241,6 +176,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _verifyOtp(AppState state) async {
+    if (_loading) return;
     final t = state.t;
     final code = normalizeDigits(_otpController.text).trim();
     if (code.length != 6 || int.tryParse(code) == null) {
@@ -355,10 +291,14 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(
+              MediaQuery.sizeOf(context).width < 360 ? 12 : 24,
+            ),
             child: Container(
               constraints: const BoxConstraints(maxWidth: 400),
-              padding: const EdgeInsets.all(32),
+              padding: EdgeInsets.all(
+                MediaQuery.sizeOf(context).width < 360 ? 20 : 32,
+              ),
               decoration: BoxDecoration(
                 color: isDark
                     ? AppTheme.navy800.withValues(alpha: 0.55)
@@ -823,13 +763,32 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          '${t.otpSentTo} ${ltrFragment(_displayPhoneNumber)}',
+          '${state.lang == 'ar'
+              ? 'تحقق من رسائل'
+              : state.lang == 'ku'
+              ? 'نامەکانی بپشکنە لە'
+              : 'Check your messages on'} ${state.otpChannel == 'whatsapp'
+              ? 'WhatsApp'
+              : state.otpChannel == 'sms'
+              ? 'SMS'
+              : state.otpChannel} · $_displayPhoneNumber',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 13,
             color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
           ),
         ),
+        if (state.otpDeliveryUnknown)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              state.lang == 'ar'
+                  ? 'لم يؤكد مزوّد الخدمة الإرسال بعد. قد يصل الرمز؛ انتظر قبل إعادة المحاولة.'
+                  : state.lang == 'ku'
+                  ? 'دابینکەر هێشتا ناردنی پشتڕاست نەکردووەتەوە. لەوانەیە کۆدەکە بگات؛ پێش دووبارەکردنەوە چاوەڕوان بە.'
+                  : 'We could not confirm sending yet. The code may still arrive; wait before retrying.',
+            ),
+          ),
         if (_isReturningUser) ...[
           const SizedBox(height: 8),
           Text(
@@ -873,6 +832,8 @@ class _LoginScreenState extends State<LoginScreen> {
           controller: _otpController,
           focusNode: _otpFocus,
           keyboardType: TextInputType.number,
+          autofillHints: const [AutofillHints.oneTimeCode],
+          textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.done,
           textAlign: TextAlign.center,
           maxLength: 6,
@@ -884,7 +845,7 @@ class _LoginScreenState extends State<LoginScreen> {
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.w800,
-            letterSpacing: 12,
+            letterSpacing: MediaQuery.sizeOf(context).width < 360 ? 5 : 8,
             color: isDark ? Colors.white : const Color(0xFF1E293B),
           ),
           decoration: InputDecoration(
@@ -1064,7 +1025,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 _loading ? null : _continueFromPhone(context.read<AppState>()),
       inputFormatters: [
         const LocalizedDigitsFormatter(),
-        FilteringTextInputFormatter.allow(RegExp(r'[\d\s\-]')),
+        FilteringTextInputFormatter.allow(RegExp(r'[+\d\s().\-]')),
       ],
       decoration: InputDecoration(
         prefixIcon: Padding(

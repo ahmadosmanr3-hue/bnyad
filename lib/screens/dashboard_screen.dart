@@ -22,6 +22,7 @@ import 'package:nutrify/theme/app_theme.dart';
 import 'package:nutrify/utils/responsive.dart';
 import 'package:nutrify/widgets/premium_gate.dart';
 import 'package:nutrify/screens/premium_paywall_screen.dart';
+import 'package:nutrify/widgets/adaptive_layout.dart';
 
 class _PremiumFrame extends StatelessWidget {
   final bool isDark;
@@ -904,29 +905,28 @@ class DashboardScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
 
-          _AnimatedNutritionCard(
-            key: ValueKey(
-              'nutrition-goals-${state.goals?.calories}-${state.goals?.protein}-'
-              '${state.goals?.carbs}-${state.goals?.fat}',
+          AdaptivePair(
+            first: _AnimatedNutritionCard(
+              key: ValueKey(
+                'nutrition-goals-${state.goals?.calories}-${state.goals?.protein}-'
+                '${state.goals?.carbs}-${state.goals?.fat}',
+              ),
+              isDark: isDark,
+              titleColor: titleColor,
+              muted: muted,
+              t: t,
+              caloriesConsumed: caloriesConsumed,
+              caloriesGoal: caloriesGoal,
+              percentage: percentage,
+              carbs: stats['carbs'] ?? 0,
+              protein: stats['protein'] ?? 0,
+              fat: stats['fat'] ?? 0,
+              carbGoal: state.goals?.carbs ?? 250,
+              proteinGoal: state.goals?.protein ?? 120,
+              fatGoal: state.goals?.fat ?? 70,
             ),
-            isDark: isDark,
-            titleColor: titleColor,
-            muted: muted,
-            t: t,
-            caloriesConsumed: caloriesConsumed,
-            caloriesGoal: caloriesGoal,
-            percentage: percentage,
-            carbs: stats['carbs'] ?? 0,
-            protein: stats['protein'] ?? 0,
-            fat: stats['fat'] ?? 0,
-            carbGoal: state.goals?.carbs ?? 250,
-            proteinGoal: state.goals?.protein ?? 120,
-            fatGoal: state.goals?.fat ?? 70,
+            second: TodaysMealsSection(state: state, isDark: isDark),
           ),
-
-          const SizedBox(height: 18),
-
-          TodaysMealsSection(state: state, isDark: isDark),
 
           const SizedBox(height: 16),
 
@@ -1322,13 +1322,15 @@ class TodaysMealsSection extends StatelessWidget {
                     : AppTheme.indigoDark,
               ),
               const SizedBox(width: 10),
-              Text(
-                t.todaysMeals.toUpperCase(),
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 2.4,
-                  color: isDark ? AppTheme.slate500 : AppTheme.slate500,
+              Expanded(
+                child: Text(
+                  t.todaysMeals.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 2.4,
+                    color: isDark ? AppTheme.slate500 : AppTheme.slate500,
+                  ),
                 ),
               ),
             ],
@@ -1395,15 +1397,18 @@ class TodaysMealsSection extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    t.addFood,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.2,
-                      color: isDark
-                          ? AppTheme.indigoLight
-                          : AppTheme.indigoDark,
+                  Flexible(
+                    child: Text(
+                      t.addFood,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.2,
+                        color: isDark
+                            ? AppTheme.indigoLight
+                            : AppTheme.indigoDark,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),

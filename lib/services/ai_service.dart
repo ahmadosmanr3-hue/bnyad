@@ -154,13 +154,29 @@ class AiService {
 
   Future<Map<String, dynamic>?> analyzeFood({
     required Uint8List imageBytes,
+    List<Uint8List> additionalImages = const [],
+    Map<String, dynamic>? container,
     required int dailyCalories,
     required int dailyProtein,
     required int dailyCarbs,
     required int dailyFat,
     required String lang,
   }) async {
-    final result = await api.generateAi('food', {'image': _image(imageBytes)});
+    final result = await api.generateAi('food', {
+      'supportsVolume': true,
+      if (additionalImages.isEmpty && container == null)
+        'image': _image(imageBytes)
+      else
+        'images': [
+          {..._image(imageBytes), 'angle': 'overhead'},
+          for (var i = 0; i < additionalImages.length; i++)
+            {
+              ..._image(additionalImages[i]),
+              'angle': i == 0 ? 'side' : 'additional',
+            },
+        ],
+      'container': ?container,
+    });
     return result;
   }
 
