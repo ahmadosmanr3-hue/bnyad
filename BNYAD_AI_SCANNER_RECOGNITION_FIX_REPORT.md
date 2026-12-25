@@ -2,7 +2,7 @@
 
 25 December 2026. Branch `codex/bnyad-food-system-phase-2` in both repositories.
 
-**Status: code complete. All twelve approved real Gemini scans are used: eleven gave an answer and one got a Google error.** Ten named the main food correctly. Shawarma was named only "Meat Wrap". Nothing was deployed or submitted to a store.
+**Status: code complete. All thirteen approved real Gemini scans are used: twelve gave an answer and one got a Google error.** Eleven named the main food correctly. Shawarma was named only "Meat Wrap". Nothing was deployed or submitted to a store.
 
 ## Root cause
 
@@ -102,11 +102,22 @@ All four were then fixed in backend commit `40b6535`, with a matching rule in th
 - Doner can now be saved beside rice, as kebab already could.
 - Arabic text that contains Sorani letters is replaced with correct Arabic.
 
-**These fixes are only tested offline,** using the real answer's wording and amounts. Whether Gemini now separates a real platter, and notices a second meat, needs a new live scan.
+The owner then approved one more real scan of the same photo. It ran once, on backend commit `c793ab2`:
+
+| Food | Before | After |
+|---|---|---|
+| Doner | 550 g, 1,265 kcal, whole platter | 280 g, 644 kcal, meat only |
+| Rice | Not measured | 130 g, 169 kcal |
+| Fries | Not measured | 90 g, 281 kcal |
+| Tomato, cucumber, lettuce | Not measured | 160 g, 26 kcal |
+| Cola | 500 ml, 218 kcal | 330 ml, 144 kcal |
+| Total | 1,483 kcal | 1,264 kcal |
+
+**Confirmed on this photo:** foods are measured separately, the can is counted once, and the Arabic text has no Sorani words. **Still wrong:** the piece of chicken was not named, the sauces and onion were not counted, and the result was not marked partial. The platter was not weighed, so the amounts are estimates that could not be checked. The fallback for a lumped platter was not needed, so it is only tested offline.
 
 After the first five stage 2 scans, a dish is no longer priced as a specific meat unless the title or description names that meat, and yaprax on a dolma plate no longer marks it partial. **These two fixes have only been tested offline.** The drink fix was confirmed on one real photo, above.
 
-The eleven answered scans cost $0.049 for 22 requests. The failed scan used 2 more; its $0.014 is a worst-case reservation, not a known charge. The cumulative count is 49, the approved ceiling, and live access is closed.
+The twelve answered scans cost $0.057 for 24 requests. The failed scan used 2 more; its $0.014 is a worst-case reservation, not a known charge. The cumulative count is 51, the approved ceiling, and live access is closed.
 
 Stage 2 photos from Wikimedia Commons, resized and not stored in either repository: [Dum Biryani Plate](https://commons.wikimedia.org/wiki/File:Dum_Biryani_Plate.jpg) (CC BY-SA 3.0), [Iraqi Dolma-Mosul 04](https://commons.wikimedia.org/wiki/File:Iraqi_Dolma-Mosul_04.jpg) (CC BY-SA 4.0), [Shawarma at Restaurante Síria, São Paulo, Brazil](https://commons.wikimedia.org/wiki/File:Shawarma_at_Restaurante_S%C3%ADria,_S%C3%A3o_Paulo,_Brazil.jpg) (CC0), [Pepperoni pizza slice on a red plate](https://commons.wikimedia.org/wiki/File:Pepperoni_pizza_slice_on_a_red_plate.jpg) (CC BY 3.0). The sources also include Korean fried chicken 7 dari (CC BY 2.0 kr) and Eerikin Special at Myyrmanni in December 2025 (CC BY-SA 4.0).
 
@@ -134,7 +145,7 @@ All results in this section use **scripted answers**. They test matching, totals
 | Flutter analysis | No issues |
 | Flutter tests | 558 passed |
 | Backend type check | Clean |
-| Backend tests | 293 passed |
+| Backend tests | 294 passed |
 | Local PostgreSQL integration, mock AI only | Passed, including burger with sides and overlap refusal |
 | iPhone 17 simulator, iOS 27.0 | Walkthrough, scanner and camera suites passed |
 | Android Pixel 8 emulator, API 36 | Walkthrough and scanner passed. Camera suite: scan, editing and photo review passed; camera and keyboard passed on a separate rerun after camera permission was granted |
@@ -162,14 +173,13 @@ All show fictional accounts and scripted results.
 
 **Not ready for the stores yet.** In order:
 
-1. Optional: approve a new live scan of the mixed plate to confirm the last fixes.
-2. Approve the backend deployment. It must go before the app: the current server would refuse to save a dish with sides.
-3. Test a real scan on the iPhone and the Samsung.
-4. Approve the store release with a new build number.
+1. Approve the backend deployment. It must go before the app: the current server would refuse to save a dish with sides.
+2. Test a real scan on the iPhone and the Samsung.
+3. Approve the store release with a new build number.
 
 ## Commits
 
-- Backend: `04b0152bc0813bef513ed2344609ea50a141106f`, then `46d1478` and `4dae44d` for the fixes above, and `d685aba`, `c5ad4f1` and `178ce69` for the one-time test restarts and status recording, then `40b6535` for the mixed-plate fixes
+- Backend: `04b0152bc0813bef513ed2344609ea50a141106f`, then `46d1478` and `4dae44d` for the fixes above, and `d685aba`, `c5ad4f1` and `178ce69` for the one-time test restarts and status recording, then `40b6535` for the mixed-plate fixes and `c793ab2` for the last approved scan
 - Mobile: `e158bff56e0ebb5d4ee54373d992d489386c54bc` (this report is in the commit after it)
 
 ## Source files changed
