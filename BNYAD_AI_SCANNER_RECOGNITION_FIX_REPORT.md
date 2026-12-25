@@ -2,7 +2,7 @@
 
 25 December 2026. Branch `codex/bnyad-food-system-phase-2` in both repositories.
 
-**Status: code complete. All thirteen approved real Gemini scans are used: twelve gave an answer and one got a Google error.** Eleven named the main food correctly. Shawarma was named only "Meat Wrap". The backend was deployed on 25 December 2026 with the owner's approval. No app was submitted to a store.
+**Status: code complete. All thirteen approved real Gemini scans are used: twelve gave an answer and one got a Google error.** Eleven named the main food correctly. Shawarma was named only "Meat Wrap". The backend was deployed on 25 December 2026 with the owner's approval and rolled back five minutes later, after a scan failed in the published app. The cause is being investigated. No app was submitted to a store.
 
 ## Root cause
 
@@ -173,7 +173,7 @@ All show fictional accounts and scripted results.
 
 **Not ready for the stores yet.** In order:
 
-1. Done: the backend is live, and its public checks passed. A signed-in scan has not been checked yet.
+1. Find out why the first scan after the backend update failed, then deploy it again with approval. The previous version is live now.
 2. Test a real scan on the iPhone and the Samsung.
 3. Approve the store release with a new build number.
 
