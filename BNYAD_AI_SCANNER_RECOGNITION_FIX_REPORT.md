@@ -94,7 +94,7 @@ The missed-drink fix worked on this photo: the cola was listed on its own and th
 - The piece of chicken was not mentioned.
 - The short Arabic portion note contained a Kurdish word.
 
-After these scans, a dish is no longer priced as a specific meat unless the title or description names that meat, and yaprax on a dolma plate no longer marks it partial. **These two fixes have only been tested offline.** The drink fix was later confirmed on one real photo, below.
+After the first five stage 2 scans, a dish is no longer priced as a specific meat unless the title or description names that meat, and yaprax on a dolma plate no longer marks it partial. **These two fixes have only been tested offline.** The drink fix was confirmed on one real photo, above.
 
 The eleven answered scans cost $0.049 for 22 requests. The failed scan used 2 more; its $0.014 is a worst-case reservation, not a known charge. The cumulative count is 49, the approved ceiling, and live access is closed.
 
