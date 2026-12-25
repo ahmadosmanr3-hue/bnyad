@@ -2,7 +2,7 @@
 
 25 December 2026. Branch `codex/bnyad-food-system-phase-2` in both repositories.
 
-**Status: code complete. Of the twelve approved real Gemini scans, nine gave an answer, one got a Google error and two were never sent.** Eight named the main food correctly. Shawarma was named only "Meat Wrap". Nothing was deployed or submitted to a store.
+**Status: code complete. All twelve approved real Gemini scans are used: eleven gave an answer and one got a Google error.** Ten named the main food correctly. Shawarma was named only "Meat Wrap". Nothing was deployed or submitted to a store.
 
 ## Root cause
 
@@ -80,13 +80,25 @@ These five scans ran on backend commit `46d1478`, once each.
 
 **No answer:** chicken fingers. The app's own limit of 9 AI scans per user per day first refused this scan before anything reached Google. The owner approved a restart, that window closed unused at 04:03 UTC on 25 December 2026, and the owner then approved a new four-hour window. At 06:43 UTC the scan was sent once: Google accepted the token count but the image analysis request failed. The app returned a clear "temporarily unavailable" error (503) and no food, which is the intended behaviour. The exact Google status code was not kept, so the cause is not confirmed. There was no retry.
 
-**Not run:** fried chicken and a mixed plate with a cola can. Any provider error ends the test, so these two were never sent.
+The owner then approved the last two foods only. These ran once each on backend commit `178ce69`, which includes all the fixes in this report and now records Google's status code.
 
-After these scans, a dish is no longer priced as a specific meat unless the title or description names that meat, and yaprax on a dolma plate no longer marks it partial. **These two fixes, and the drink fix, have only been tested offline.**
+| Photo | Real answer | Estimate | Verdict |
+|---|---|---|---|
+| Plate of fried chicken drumsticks | Fried Chicken | 550 g (400 to 700), 1,430 kcal | Correct. The two dips were not listed |
+| Doner with chicken, rice, fries, salad, a glass of cola and a cola can | Doner Kebab Plate with Cola | Doner 550 g, 1,265 kcal; cola 500 ml, 218 kcal | **Partly wrong.** Dish and drink named correctly, amounts doubtful |
 
-The nine answered scans cost $0.041 for 18 requests. The failed scan used 2 more; its $0.014 is a worst-case reservation, not a known charge. The cumulative count is 45 and live access is closed.
+The missed-drink fix worked on this photo: the cola was listed on its own and the can was read. Four problems remain:
 
-Stage 2 photos from Wikimedia Commons, resized and not stored in either repository: [Dum Biryani Plate](https://commons.wikimedia.org/wiki/File:Dum_Biryani_Plate.jpg) (CC BY-SA 3.0), [Iraqi Dolma-Mosul 04](https://commons.wikimedia.org/wiki/File:Iraqi_Dolma-Mosul_04.jpg) (CC BY-SA 4.0), [Shawarma at Restaurante Síria, São Paulo, Brazil](https://commons.wikimedia.org/wiki/File:Shawarma_at_Restaurante_S%C3%ADria,_S%C3%A3o_Paulo,_Brazil.jpg) (CC0), [Pepperoni pizza slice on a red plate](https://commons.wikimedia.org/wiki/File:Pepperoni_pizza_slice_on_a_red_plate.jpg) (CC BY 3.0).
+- The can and the glass were added together as 500 ml. They are probably the same 330 ml can, so the drink is about 75 kcal too high.
+- The whole platter was priced with the catalog's doner kebab values. Rice, fries and salad were mentioned but not measured separately, so the 1,265 kcal is a rough guess, and it was not marked partial.
+- The piece of chicken was not mentioned.
+- The short Arabic portion note contained a Kurdish word.
+
+After these scans, a dish is no longer priced as a specific meat unless the title or description names that meat, and yaprax on a dolma plate no longer marks it partial. **These two fixes have only been tested offline.** The drink fix was later confirmed on one real photo, below.
+
+The eleven answered scans cost $0.049 for 22 requests. The failed scan used 2 more; its $0.014 is a worst-case reservation, not a known charge. The cumulative count is 49, the approved ceiling, and live access is closed.
+
+Stage 2 photos from Wikimedia Commons, resized and not stored in either repository: [Dum Biryani Plate](https://commons.wikimedia.org/wiki/File:Dum_Biryani_Plate.jpg) (CC BY-SA 3.0), [Iraqi Dolma-Mosul 04](https://commons.wikimedia.org/wiki/File:Iraqi_Dolma-Mosul_04.jpg) (CC BY-SA 4.0), [Shawarma at Restaurante Síria, São Paulo, Brazil](https://commons.wikimedia.org/wiki/File:Shawarma_at_Restaurante_S%C3%ADria,_S%C3%A3o_Paulo,_Brazil.jpg) (CC0), [Pepperoni pizza slice on a red plate](https://commons.wikimedia.org/wiki/File:Pepperoni_pizza_slice_on_a_red_plate.jpg) (CC BY 3.0). The sources also include Korean fried chicken 7 dari (CC BY 2.0 kr) and Eerikin Special at Myyrmanni in December 2025 (CC BY-SA 4.0).
 
 ## Offline results by food
 
@@ -103,7 +115,7 @@ All results in this section use **scripted answers**. They test matching, totals
 | Shawarma | Pass | Pass, two photos | See stage 2 |
 | Pizza | Pass | Pass | See stage 2 |
 | Chicken fingers | Pass | Pass, two photos | Google error, no answer |
-| Fried chicken | Pass | Pass | Not tested |
+| Fried chicken | Pass | Pass | See stage 2 |
 
 ## Checks
 
@@ -112,7 +124,7 @@ All results in this section use **scripted answers**. They test matching, totals
 | Flutter analysis | No issues |
 | Flutter tests | 558 passed |
 | Backend type check | Clean |
-| Backend tests | 286 passed |
+| Backend tests | 288 passed |
 | Local PostgreSQL integration, mock AI only | Passed, including burger with sides and overlap refusal |
 | iPhone 17 simulator, iOS 27.0 | Walkthrough, scanner and camera suites passed |
 | Android Pixel 8 emulator, API 36 | Walkthrough and scanner passed. Camera suite: scan, editing and photo review passed; camera and keyboard passed on a separate rerun after camera permission was granted |
@@ -140,14 +152,14 @@ All show fictional accounts and scripted results.
 
 **Not ready for the stores yet.** In order:
 
-1. Decide whether to approve another live test for chicken fingers, fried chicken and the mixed plate with a drink.
+1. Decide whether to fix the mixed-plate problems above before release. Checking a fix on real photos would need a new live-test approval.
 2. Approve the backend deployment. It must go before the app: the current server would refuse to save a dish with sides.
 3. Test a real scan on the iPhone and the Samsung.
 4. Approve the store release with a new build number.
 
 ## Commits
 
-- Backend: `04b0152bc0813bef513ed2344609ea50a141106f`, then `46d1478` and `4dae44d` for the fixes above, and `d685aba` and `c5ad4f1` for the one-time restart and its four-hour window
+- Backend: `04b0152bc0813bef513ed2344609ea50a141106f`, then `46d1478` and `4dae44d` for the fixes above, and `d685aba`, `c5ad4f1` and `178ce69` for the one-time test restarts and status recording
 - Mobile: `e158bff56e0ebb5d4ee54373d992d489386c54bc` (this report is in the commit after it)
 
 ## Source files changed
