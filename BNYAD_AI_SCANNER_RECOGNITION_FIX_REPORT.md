@@ -87,12 +87,22 @@ The owner then approved the last two foods only. These ran once each on backend 
 | Plate of fried chicken drumsticks | Fried Chicken | 550 g (400 to 700), 1,430 kcal | Correct. The two dips were not listed |
 | Doner with chicken, rice, fries, salad, a glass of cola and a cola can | Doner Kebab Plate with Cola | Doner 550 g, 1,265 kcal; cola 500 ml, 218 kcal | **Partly wrong.** Dish and drink named correctly, amounts doubtful |
 
-The missed-drink fix worked on this photo: the cola was listed on its own and the can was read. Four problems remain:
+The missed-drink fix worked on this photo: the cola was listed on its own and the can was read. Four problems were found:
 
 - The can and the glass were added together as 500 ml. They are probably the same 330 ml can, so the drink is about 75 kcal too high.
 - The whole platter was priced with the catalog's doner kebab values. Rice, fries and salad were mentioned but not measured separately, so the 1,265 kcal is a rough guess, and it was not marked partial.
 - The piece of chicken was not mentioned.
 - The short Arabic portion note contained a Kurdish word.
+
+All four were then fixed in backend commit `40b6535`, with a matching rule in the app:
+
+- Gemini is told to list each meat, the rice, the fries, the salad and each drink on its own, and to measure the meat alone.
+- If an answer still puts the whole platter in one row, that amount is dropped. The missing sides are listed without calories and the estimate is marked partial, so the user adds the amounts.
+- One can and one glass of the same drink count as one 330 ml can. Two cans, bottles and named sizes keep their own amount.
+- Doner can now be saved beside rice, as kebab already could.
+- Arabic text that contains Sorani letters is replaced with correct Arabic.
+
+**These fixes are only tested offline,** using the real answer's wording and amounts. Whether Gemini now separates a real platter, and notices a second meat, needs a new live scan.
 
 After the first five stage 2 scans, a dish is no longer priced as a specific meat unless the title or description names that meat, and yaprax on a dolma plate no longer marks it partial. **These two fixes have only been tested offline.** The drink fix was confirmed on one real photo, above.
 
@@ -124,7 +134,7 @@ All results in this section use **scripted answers**. They test matching, totals
 | Flutter analysis | No issues |
 | Flutter tests | 558 passed |
 | Backend type check | Clean |
-| Backend tests | 288 passed |
+| Backend tests | 293 passed |
 | Local PostgreSQL integration, mock AI only | Passed, including burger with sides and overlap refusal |
 | iPhone 17 simulator, iOS 27.0 | Walkthrough, scanner and camera suites passed |
 | Android Pixel 8 emulator, API 36 | Walkthrough and scanner passed. Camera suite: scan, editing and photo review passed; camera and keyboard passed on a separate rerun after camera permission was granted |
@@ -152,14 +162,14 @@ All show fictional accounts and scripted results.
 
 **Not ready for the stores yet.** In order:
 
-1. Decide whether to fix the mixed-plate problems above before release. Checking a fix on real photos would need a new live-test approval.
+1. Optional: approve a new live scan of the mixed plate to confirm the last fixes.
 2. Approve the backend deployment. It must go before the app: the current server would refuse to save a dish with sides.
 3. Test a real scan on the iPhone and the Samsung.
 4. Approve the store release with a new build number.
 
 ## Commits
 
-- Backend: `04b0152bc0813bef513ed2344609ea50a141106f`, then `46d1478` and `4dae44d` for the fixes above, and `d685aba`, `c5ad4f1` and `178ce69` for the one-time test restarts and status recording
+- Backend: `04b0152bc0813bef513ed2344609ea50a141106f`, then `46d1478` and `4dae44d` for the fixes above, and `d685aba`, `c5ad4f1` and `178ce69` for the one-time test restarts and status recording, then `40b6535` for the mixed-plate fixes
 - Mobile: `e158bff56e0ebb5d4ee54373d992d489386c54bc` (this report is in the commit after it)
 
 ## Source files changed

@@ -122,6 +122,9 @@ void main() {
 
   test('a dish is never counted together with its own ingredients', () {
     expect(parse(scan('Burger', {'i2': 250, 'v9': 20})).items, isEmpty);
+    final doner = parse(scan('Doner plate', {'i17': 220, 'g2': 160, 'i3': 90}));
+    expect(doner.items.map((i) => i.amount), [220, 160, 90]);
+    expect(doner.valid, true);
     expect(parse(scan('Biryani', {'k2_chicken': 300, 'g2': 100})).items, []);
     final one = parse(scan('Burger', {'i2': 250}, visible: ['Dip']));
     expect((one.mode, one.partial, one.valid), ('dish', true, true));
@@ -222,7 +225,10 @@ void main() {
       await t.enterText(find.byKey(const ValueKey('scan-search')), 'lettuce');
       await t.pumpAndSettle();
       expect(find.byKey(const ValueKey('scan-food-v9')), findsNothing);
-      await t.enterText(find.byKey(const ValueKey('scan-search')), 'Cola, generic');
+      await t.enterText(
+        find.byKey(const ValueKey('scan-search')),
+        'Cola, generic',
+      );
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('scan-food-usda_sr_174852')));
       await t.pumpAndSettle();

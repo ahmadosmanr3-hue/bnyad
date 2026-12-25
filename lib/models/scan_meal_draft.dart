@@ -37,6 +37,7 @@ const _standalonePieceIds = {
   'kuu_shish_sing_100g',
   'kuu_chicken_kebab_100g',
   'kuu_turkish_kebab_100g',
+  'i17',
 };
 const _filled = {
   'bread-bakery',
