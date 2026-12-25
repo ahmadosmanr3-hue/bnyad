@@ -78,7 +78,7 @@ These five scans ran on backend commit `46d1478`, once each.
 | Shawarma wrap | "Meat Wrap", priced as lamb wrap | 280 g, 843 kcal | **Partly wrong.** Not called shawarma, and lamb was a guess |
 | Pepperoni pizza slice | Pepperoni pizza, one slice | 113 g, 298 kcal | Correct |
 
-**Not run:** chicken fingers, fried chicken and a mixed plate with a cola can. The app's own limit of 9 AI scans per user per day refused the tenth scan before anything reached Google, and the test stopped itself as designed. Restarting it needs the owner's approval.
+**Not run:** chicken fingers, fried chicken and a mixed plate with a cola can. The app's own limit of 9 AI scans per user per day refused the tenth scan before anything reached Google, and the test stopped itself as designed. The owner then approved one restart, after the daily limit reset, for these three scans only. A one-time restart control was added and tested (`d685aba`), but it was never used: the evaluation session was interrupted and resumed at 06:40 UTC on 25 December 2026, after the approval window had closed at 04:03 UTC. No request was sent. Running these scans now needs a new approval window from the owner.
 
 After these scans, a dish is no longer priced as a specific meat unless the title or description names that meat, and yaprax on a dolma plate no longer marks it partial. **These two fixes, and the drink fix, have only been tested offline.**
 
@@ -110,7 +110,7 @@ All results in this section use **scripted answers**. They test matching, totals
 | Flutter analysis | No issues |
 | Flutter tests | 558 passed |
 | Backend type check | Clean |
-| Backend tests | 283 passed |
+| Backend tests | 285 passed |
 | Local PostgreSQL integration, mock AI only | Passed, including burger with sides and overlap refusal |
 | iPhone 17 simulator, iOS 27.0 | Walkthrough, scanner and camera suites passed |
 | Android Pixel 8 emulator, API 36 | Walkthrough and scanner passed. Camera suite: scan, editing and photo review passed; camera and keyboard passed on a separate rerun after camera permission was granted |
@@ -138,14 +138,14 @@ All show fictional accounts and scripted results.
 
 **Not ready for the stores yet.** In order:
 
-1. Approve restarting the live test for the three remaining scans, including the drink check.
+1. Approve a new time window for the three remaining live scans, including the drink check.
 2. Approve the backend deployment. It must go before the app: the current server would refuse to save a dish with sides.
 3. Test a real scan on the iPhone and the Samsung.
 4. Approve the store release with a new build number.
 
 ## Commits
 
-- Backend: `04b0152bc0813bef513ed2344609ea50a141106f`, then `46d1478` and `4dae44d` for the fixes above
+- Backend: `04b0152bc0813bef513ed2344609ea50a141106f`, then `46d1478` and `4dae44d` for the fixes above, and `d685aba` for the unused one-time restart
 - Mobile: `e158bff56e0ebb5d4ee54373d992d489386c54bc` (this report is in the commit after it)
 
 ## Source files changed
