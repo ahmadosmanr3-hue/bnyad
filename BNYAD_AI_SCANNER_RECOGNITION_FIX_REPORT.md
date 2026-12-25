@@ -2,7 +2,7 @@
 
 25 December 2026. Branch `codex/bnyad-food-system-phase-2` in both repositories.
 
-**Status: code complete. All thirteen approved real Gemini scans are used: twelve gave an answer and one got a Google error.** Eleven named the main food correctly. Shawarma was named only "Meat Wrap". Nothing was deployed or submitted to a store.
+**Status: code complete. All thirteen approved real Gemini scans are used: twelve gave an answer and one got a Google error.** Eleven named the main food correctly. Shawarma was named only "Meat Wrap". The backend was deployed on 25 December 2026 with the owner's approval. No app was submitted to a store.
 
 ## Root cause
 
@@ -145,7 +145,7 @@ All results in this section use **scripted answers**. They test matching, totals
 | Flutter analysis | No issues |
 | Flutter tests | 558 passed |
 | Backend type check | Clean |
-| Backend tests | 294 passed |
+| Backend tests | 294 passed, also on a clean copy of the release |
 | Local PostgreSQL integration, mock AI only | Passed, including burger with sides and overlap refusal |
 | iPhone 17 simulator, iOS 27.0 | Walkthrough, scanner and camera suites passed |
 | Android Pixel 8 emulator, API 36 | Walkthrough and scanner passed. Camera suite: scan, editing and photo review passed; camera and keyboard passed on a separate rerun after camera permission was granted |
@@ -173,7 +173,7 @@ All show fictional accounts and scripted results.
 
 **Not ready for the stores yet.** In order:
 
-1. Approve the backend deployment. It must go before the app: the current server would refuse to save a dish with sides.
+1. Done: the backend is live, and its public checks passed. A signed-in scan has not been checked yet.
 2. Test a real scan on the iPhone and the Samsung.
 3. Approve the store release with a new build number.
 
