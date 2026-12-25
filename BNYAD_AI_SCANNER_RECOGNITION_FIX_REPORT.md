@@ -2,7 +2,7 @@
 
 25 December 2026. Branch `codex/bnyad-food-system-phase-2` in both repositories.
 
-**Status: code complete. Nine of the twelve approved real Gemini scans are done; three have not run.** Eight named the main food correctly. Shawarma was named only "Meat Wrap". Nothing was deployed or submitted to a store.
+**Status: code complete. Of the twelve approved real Gemini scans, nine gave an answer, one got a Google error and two were never sent.** Eight named the main food correctly. Shawarma was named only "Meat Wrap". Nothing was deployed or submitted to a store.
 
 ## Root cause
 
@@ -78,11 +78,13 @@ These five scans ran on backend commit `46d1478`, once each.
 | Shawarma wrap | "Meat Wrap", priced as lamb wrap | 280 g, 843 kcal | **Partly wrong.** Not called shawarma, and lamb was a guess |
 | Pepperoni pizza slice | Pepperoni pizza, one slice | 113 g, 298 kcal | Correct |
 
-**Not run:** chicken fingers, fried chicken and a mixed plate with a cola can. The app's own limit of 9 AI scans per user per day refused the tenth scan before anything reached Google, and the test stopped itself as designed. The owner then approved one restart, after the daily limit reset, for these three scans only. A one-time restart control was added and tested (`d685aba`), but it was never used: the evaluation session was interrupted and resumed at 06:40 UTC on 25 December 2026, after the approval window had closed at 04:03 UTC. No request was sent. Running these scans now needs a new approval window from the owner.
+**No answer:** chicken fingers. The app's own limit of 9 AI scans per user per day first refused this scan before anything reached Google. The owner approved a restart, that window closed unused at 04:03 UTC on 25 December 2026, and the owner then approved a new four-hour window. At 06:43 UTC the scan was sent once: Google accepted the token count but the image analysis request failed. The app returned a clear "temporarily unavailable" error (503) and no food, which is the intended behaviour. The exact Google status code was not kept, so the cause is not confirmed. There was no retry.
+
+**Not run:** fried chicken and a mixed plate with a cola can. Any provider error ends the test, so these two were never sent.
 
 After these scans, a dish is no longer priced as a specific meat unless the title or description names that meat, and yaprax on a dolma plate no longer marks it partial. **These two fixes, and the drink fix, have only been tested offline.**
 
-Stage 1 and 2 together cost $0.041 for 18 requests. The cumulative count is 43 and live access is closed.
+The nine answered scans cost $0.041 for 18 requests. The failed scan used 2 more; its $0.014 is a worst-case reservation, not a known charge. The cumulative count is 45 and live access is closed.
 
 Stage 2 photos from Wikimedia Commons, resized and not stored in either repository: [Dum Biryani Plate](https://commons.wikimedia.org/wiki/File:Dum_Biryani_Plate.jpg) (CC BY-SA 3.0), [Iraqi Dolma-Mosul 04](https://commons.wikimedia.org/wiki/File:Iraqi_Dolma-Mosul_04.jpg) (CC BY-SA 4.0), [Shawarma at Restaurante Síria, São Paulo, Brazil](https://commons.wikimedia.org/wiki/File:Shawarma_at_Restaurante_S%C3%ADria,_S%C3%A3o_Paulo,_Brazil.jpg) (CC0), [Pepperoni pizza slice on a red plate](https://commons.wikimedia.org/wiki/File:Pepperoni_pizza_slice_on_a_red_plate.jpg) (CC BY 3.0).
 
@@ -100,7 +102,7 @@ All results in this section use **scripted answers**. They test matching, totals
 | Dolma | Pass | Pass, two photos | See stage 2 |
 | Shawarma | Pass | Pass, two photos | See stage 2 |
 | Pizza | Pass | Pass | See stage 2 |
-| Chicken fingers | Pass | Pass, two photos | Not tested |
+| Chicken fingers | Pass | Pass, two photos | Google error, no answer |
 | Fried chicken | Pass | Pass | Not tested |
 
 ## Checks
@@ -110,7 +112,7 @@ All results in this section use **scripted answers**. They test matching, totals
 | Flutter analysis | No issues |
 | Flutter tests | 558 passed |
 | Backend type check | Clean |
-| Backend tests | 285 passed |
+| Backend tests | 286 passed |
 | Local PostgreSQL integration, mock AI only | Passed, including burger with sides and overlap refusal |
 | iPhone 17 simulator, iOS 27.0 | Walkthrough, scanner and camera suites passed |
 | Android Pixel 8 emulator, API 36 | Walkthrough and scanner passed. Camera suite: scan, editing and photo review passed; camera and keyboard passed on a separate rerun after camera permission was granted |
@@ -138,14 +140,14 @@ All show fictional accounts and scripted results.
 
 **Not ready for the stores yet.** In order:
 
-1. Approve a new time window for the three remaining live scans, including the drink check.
+1. Decide whether to approve another live test for chicken fingers, fried chicken and the mixed plate with a drink.
 2. Approve the backend deployment. It must go before the app: the current server would refuse to save a dish with sides.
 3. Test a real scan on the iPhone and the Samsung.
 4. Approve the store release with a new build number.
 
 ## Commits
 
-- Backend: `04b0152bc0813bef513ed2344609ea50a141106f`, then `46d1478` and `4dae44d` for the fixes above, and `d685aba` for the unused one-time restart
+- Backend: `04b0152bc0813bef513ed2344609ea50a141106f`, then `46d1478` and `4dae44d` for the fixes above, and `d685aba` and `c5ad4f1` for the one-time restart and its four-hour window
 - Mobile: `e158bff56e0ebb5d4ee54373d992d489386c54bc` (this report is in the commit after it)
 
 ## Source files changed
