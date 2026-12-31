@@ -225,7 +225,7 @@ void main() {
     }
   }
   testWidgets(
-    'candidate is actionable; portion is required; corrections and confirmation gate saving',
+    'candidate is actionable; portion is required; saving waits for a complete food list',
     (tester) async {
       final d = ScanMealDraft.fromScan(
         scanFixture([], unresolved: true),
@@ -279,8 +279,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(d.mode, 'dish');
       expect(d.totals['calories'], foods['k2_chicken']!.calories * 2);
-      await tester.tap(find.byKey(const ValueKey('scan-confirm')));
-      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('scan-save')));
       await tester.pumpAndSettle();
       expect(saves, 1);

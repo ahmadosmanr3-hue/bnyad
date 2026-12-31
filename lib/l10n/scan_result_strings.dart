@@ -6,32 +6,54 @@ class ScanResultStrings {
       : ['ku', 'ckb'].contains(lang)
       ? ku
       : en;
-  String get title =>
-      tr('Review your scan', 'راجع نتيجة المسح', 'ئەنجامی سکانەکە بپشکنە');
+  String get title => tr('Your scan', 'نتيجة المسح', 'ئەنجامی سکانەکە');
   String get mealName => tr('Meal name', 'اسم الوجبة', 'ناوی ژەم');
-  String get review => tr(
-    'Check identity and portions',
-    'تحقق من الطعام والكميات',
-    'خواردن و بڕەکان بپشکنە',
-  );
   String get estimate => tr(
-    'Nutrition is estimated. Confirm the preparation and edible portion. Hidden ingredients may be missing.',
-    'القيم الغذائية تقديرية. أكد طريقة التحضير والكمية الصالحة للأكل؛ قد لا تظهر بعض المكونات.',
-    'بەها خۆراکییەکان خەمڵاندنن. شێوازی ئامادەکردن و بڕی خواردنەوەکە پشتڕاست بکەوە؛ ڕەنگە هەندێک پێکهاتە دیار نەبێت.',
+    'Calories are an estimate. Check the food and the amount.',
+    'السعرات تقديرية. تحقق من الطعام والكمية.',
+    'کالۆرییەکان خەمڵێنراون. خواردن و بڕەکە بپشکنە.',
   );
-  String get dish => tr('Whole dish', 'طبق كامل', 'خواردنی تەواو');
-  String get components => tr('Components', 'مكونات', 'پێکهاتەکان');
-  String get modeHint => tr(
-    'Use a whole dish OR its own ingredients, never both. Separate sides and drinks can be added. No verified ingredient recipe is available for prepared dishes.',
-    'استخدم الطبق الكامل أو مكوناته، وليس كليهما. يمكن إضافة الأطباق الجانبية والمشروبات. لا تتوفر وصفة مكونات موثقة للأطباق الجاهزة.',
-    'خواردنی تەواو یان پێکهاتەکانی بەکاربهێنە، نەک هەردووکیان. دەتوانیت خواردنی لاوەکی و خواردنەوە زیاد بکەیت. ڕەچەتەی پێکهاتەی پشتڕاستکراوە بۆ خواردنە ئامادەکراوەکان بەردەست نییە.',
+  String get hidden => tr(
+    'Hidden ingredients, cooking oil and allergens cannot be seen in a photo.',
+    'لا يمكن رؤية المكونات المخفية أو زيت الطهي أو مسببات الحساسية في الصورة.',
+    'پێکهاتە شاراوەکان، ڕۆنی لێنان و هۆکارەکانی هەستیاری لە وێنەدا نابینرێن.',
+  );
+  String get foods => tr('Foods', 'الأطعمة', 'خواردنەکان');
+  String get notCounted => tr(
+    'Not counted yet · tap to add',
+    'غير محسوبة بعد · اضغط للإضافة',
+    'هێشتا نەژمێردراون · بۆ زیادکردن پەنجە بنێ',
+  );
+  String get partial => tr(
+    'Some foods in the photo are not counted.',
+    'بعض الأطعمة في الصورة غير محسوبة.',
+    'هەندێک خواردنی ناو وێنەکە نەژمێردراون.',
+  );
+  String get addAmounts => tr(
+    'Tap a food to add its amount',
+    'اضغط على الطعام لإضافة كميته',
+    'پەنجە بنێ بە خواردنەکەدا بۆ نووسینی بڕەکەی',
+  );
+  String get addAmount => tr('Add amount', 'أضف الكمية', 'بڕەکە بنووسە');
+  String get amountNeeded => tr(
+    'Add the amount to see the calories.',
+    'أضف الكمية لرؤية السعرات.',
+    'بڕەکە بنووسە بۆ بینینی کالۆرییەکان.',
+  );
+  String get eaten => tr('How much did you eat?', 'كم أكلت؟', 'چەندت خوارد؟');
+  String get details => tr('Details', 'التفاصيل', 'وردەکاری');
+  String get seen =>
+      tr('Seen in the photo', 'يظهر في الصورة', 'لە وێنەکەدا دیارە');
+  String get duplicate => tr(
+    'This food is already in the list.',
+    'هذا الطعام موجود في القائمة.',
+    'ئەم خواردنە پێشتر لە لیستەکەدایە.',
   );
   String get choose => tr('Choose food', 'اختر الطعام', 'خواردن هەڵبژێرە');
-  String get add => tr('Add component', 'إضافة مكون', 'پێکهاتە زیاد بکە');
-  String get addSide => tr(
-    'Add a side or drink',
-    'إضافة طبق جانبي أو مشروب',
-    'خواردنی لاوەکی یان خواردنەوە زیاد بکە',
+  String get add => tr(
+    'Add a food or drink',
+    'إضافة طعام أو مشروب',
+    'خواردن یان خواردنەوە زیاد بکە',
   );
   String get simulated => tr(
     'SIMULATED AI · test data. This is a scripted example, not a reading of your photo.',
@@ -39,20 +61,17 @@ class ScanResultStrings {
     'زیرەکی دەستکردی لاساییکراوە · داتای تاقیکردنەوە. ئەمە نموونەیەکی ئامادەکراوە، نەک خوێندنەوەی وێنەکەت.',
   );
   String get change => tr('Change food', 'تغيير الطعام', 'خواردن بگۆڕە');
+  String get changeShort => tr('Change', 'تغيير', 'گۆڕین');
   String get remove => tr('Remove', 'إزالة', 'لابردن');
-  String get portion => tr('Edit portion', 'تعديل الحصة', 'پشکەکە ڕێک بخە');
   String get apply => tr('Apply portion', 'تطبيق الحصة', 'پشکەکە جێبەجێ بکە');
   String get search =>
-      tr('Search catalog', 'بحث في قائمة الأطعمة', 'گەڕان لە لیستی خواردن');
-  String get possible => tr(
-    'Possible matches · tap to choose',
-    'مطابقات محتملة · اضغط للاختيار',
-    'ئەگەری ناسینەوە · بۆ هەڵبژاردن پەنجە بنێ',
-  );
+      tr('Search for the food', 'ابحث عن الطعام', 'بەدوای خواردنەکەدا بگەڕێ');
+  String get possible =>
+      tr('Is it one of these?', 'هل هو أحد هذه؟', 'ئایا یەکێکە لەمانە؟');
   String get empty => tr(
-    'Choose a catalog food to see nutrition. You can also build the meal from confirmed components.',
-    'اختر طعاماً من القائمة لعرض التغذية، أو كوّن الوجبة من مكونات مؤكدة.',
-    'بۆ بینینی بەها خۆراکییەکان خواردنێک لە لیست هەڵبژێرە؛ یان ژەمەکە لە پێکهاتە پشتڕاستکراوەکان دروست بکە.',
+    'Choose the food to see its calories.',
+    'اختر الطعام لرؤية سعراته.',
+    'خواردنەکە هەڵبژێرە بۆ بینینی کالۆرییەکانی.',
   );
   String get noMatches => tr(
     'No verified match. Try another name or preparation. Nothing has been logged.',
@@ -60,39 +79,25 @@ class ScanResultStrings {
     'هیچ هاوتایەکی پشتڕاستکراوە نەدۆزرایەوە. ناو یان شێوازێکی تر تاقی بکەوە. هیچ تۆمار نەکراوە.',
   );
   String get pending => tr(
-    'Unresolved components · replace or remove',
-    'مكونات غير مؤكدة · استبدلها أو أزلها',
-    'پێکهاتە نادیارەکان · بگۆڕە یان لایببە',
-  );
-  String get confirm => tr(
-    'I checked the food identities, ingredients and portions.',
-    'راجعت الأطعمة والمكونات والكميات.',
-    'خواردن، پێکهاتە و بڕەکانم پشکنیوە.',
+    'Choose the right food',
+    'اختر الطعام الصحيح',
+    'خواردنە دروستەکە هەڵبژێرە',
   );
   String get log =>
       tr('Confirm and Log', 'تأكيد وتسجيل', 'پشتڕاستکردنەوە و تۆمارکردن');
-  String get total => tr('Meal total', 'إجمالي الوجبة', 'کۆی ژەم');
   String get calories => tr('Calories', 'السعرات', 'کالۆری');
   String get protein => tr('Protein', 'بروتين', 'پرۆتین');
   String get carbs => tr('Carbs', 'كربوهيدرات', 'کاربۆهایدرات');
   String get fat => tr('Fat', 'دهون', 'چەوری');
-  String get saved => tr('Meal saved', 'تم حفظ الوجبة', 'ژەمەکە تۆمارکرا');
   String get failed => tr(
-    'Could not save. Check your connection and catalog, then review again. No automatic retry.',
-    'تعذر الحفظ. تحقق من الاتصال والقائمة ثم راجع مجدداً. لا توجد إعادة محاولة تلقائية.',
-    'تۆمار نەکرا. پەیوەندی و لیستەکە بپشکنە و دووبارە پێداچوونەوە بکە. دووبارەکردنەوەی خۆکار نییە.',
+    'Could not save. Check your connection and try again.',
+    'تعذر الحفظ. تحقق من الاتصال وحاول مجدداً.',
+    'تۆمار نەکرا. پەیوەندییەکەت بپشکنە و دووبارە هەوڵ بدەوە.',
   );
   String get invalid => tr(
-    'Review missing foods, duplicate components and portion limits (2500 g / 5000 mL per scan).',
-    'راجع الأطعمة الناقصة والمكونات المكررة وحدود الكمية (2500 غ / 5000 مل للمسح).',
-    'خواردنە نادیارەکان و پێکهاتە دووبارەکان و سنووری بڕ بپشکنە (٢٥٠٠ گرام / ٥٠٠٠ مل بۆ سکانێک).',
-  );
-  String get reset => tr(
-    'Replace the current list?',
-    'استبدال القائمة الحالية؟',
-    'لیستی ئێستا بگۆڕدرێت؟',
+    'Check the amounts. The limit is 2500 g and 5000 mL.',
+    'تحقق من الكميات. الحد 2500 غ و5000 مل.',
+    'بڕەکان بپشکنە. سنوورەکە ٢٥٠٠ گرام و ٥٠٠٠ ملە.',
   );
   String get cancel => tr('Cancel', 'إلغاء', 'پاشگەزبوونەوە');
-  String get preview =>
-      tr('Catalog estimate', 'تقدير القائمة', 'خەمڵاندنی لیست');
 }

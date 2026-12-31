@@ -4,6 +4,16 @@
 
 **Status: code complete. All thirteen approved real Gemini scans are used: twelve gave an answer and one got a Google error.** Eleven named the main food correctly. Shawarma was named only "Meat Wrap". The backend was deployed on 25 December 2026 with the owner's approval and rolled back five minutes later, after a scan failed in the published app. The previous version failed too: the AI provider refused the request with a billing error, so the outage does not depend on the update. The update has been live again since 31 December 2026, with the owner's approval. No app was submitted to a store.
 
+## Tester feedback update, 31 December 2026 (evening)
+
+Testers reported wrong Kurdish foods, skipped foods, high calories and a crowded result screen.
+
+- **Server:** Kurdish dishes and rice colours are recognized more specifically, forgotten foods are added, correctly named foods get calories, and a family tray starts from one serving. Prepared and pushed; going live needs the owner's approval.
+- **App, needs a new store version:** the result screen now shows the name, one calorie number, the amount with plus and minus, "How much did you eat?" (½, ¾, 1×, 2×), a short food list and one save button. Explanations moved under "Details". The separate checkbox is gone: pressing "Confirm and Log" is the confirmation. Rice, stew and meat on one table can be counted together. Release the server update first, because it accepts those combinations.
+- **Real Gemini results, 24 photos with a free test key:** red rice went from "Kurdish Biryani", 630 kcal, to Red Rice, 315 kcal. A cookie went from no calories to 148 kcal. Ten weighed plates went from 57% to 79% of their true calories on average in the new app, and 66% in the published app. Kurdish photos have no known true weight, so their calories cannot be scored.
+- **Model:** two larger Gemini models were tried on nine photos. One answered none within 60 seconds, the other took about 33 seconds per answer. The current model takes about 4 seconds and stays.
+- **Tests:** scripted answers only, separate from the results above: 305 server tests and 576 app tests passed.
+
 ## Root cause
 
 ### The burger shown as "Rice and grilled chicken"

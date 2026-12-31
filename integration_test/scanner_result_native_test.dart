@@ -143,7 +143,6 @@ void main() {
       '${Platform.operatingSystem}_scanner-full-flow-en',
     );
     final before = state.dailyLog.length;
-    await tap(tester, find.byKey(const ValueKey('scan-confirm')));
     await tap(tester, find.byKey(const ValueKey('scan-save')));
     for (var wait = 0; wait < 80 && state.dailyLog.length == before; wait++) {
       await frames(tester, 2);
@@ -216,7 +215,7 @@ void main() {
         } else {
           // Explicitly discard the unrecognized component, then choose a verified food.
           if (draft.pending.isNotEmpty) {
-            await tap(tester, find.text('لابردن').first);
+            await tap(tester, find.byTooltip('لابردن').first);
           }
           await tap(tester, find.byKey(const ValueKey('scan-add')));
         }
@@ -225,18 +224,6 @@ void main() {
           'Kurdish Biryani with Chicken',
         );
         await frames(tester);
-        if (!entry.$3) {
-          // prepared dishes require the mutually exclusive whole-dish mode
-          navigator.pop();
-          await frames(tester);
-          await tap(tester, find.byKey(const ValueKey('scan-mode-dish')));
-          await tap(tester, find.byKey(const ValueKey('scan-add')));
-          await tester.enterText(
-            find.byKey(const ValueKey('scan-search')),
-            'Kurdish Biryani with Chicken',
-          );
-          await frames(tester);
-        }
         await tap(tester, find.byKey(const ValueKey('scan-food-k2_chicken')));
         await tester.enterText(
           find.byKey(const ValueKey('portion-weight')),
@@ -264,7 +251,6 @@ void main() {
       await binding.takeScreenshot(
         '${Platform.operatingSystem}_scanner-${entry.$1}-ku-dark',
       );
-      await tap(tester, find.byKey(const ValueKey('scan-confirm')));
       await tap(tester, find.byKey(const ValueKey('scan-save')));
       expect(state.dailyLog.length, existing + count);
       expect(

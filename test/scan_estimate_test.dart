@@ -230,15 +230,13 @@ void main() {
         await t.pumpAndSettle();
       }
 
-      await tap('scan-confirm');
-      await tap('plate-edit');
+      await tap('scan-edit-total');
       await t.enterText(find.byKey(const ValueKey('scan-plate-weight')), '٣٠٠');
       await t.pumpAndSettle();
       await t.tap(find.text('تطبيق الحصة'));
       await t.pumpAndSettle();
       expect(draft.plateGrams, 300);
       expect(draft.confirmed, isFalse);
-      await tap('scan-confirm');
       await tap('scan-save');
       expect(saves, 1);
     },

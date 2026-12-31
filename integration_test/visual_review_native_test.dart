@@ -322,7 +322,6 @@ void runVisual(bool automatic) {
           await binding.takeScreenshot(
             '${Platform.operatingSystem}-portions-${entry.$1}-$lang',
           );
-          await tap(tester, find.byKey(const ValueKey('scan-confirm')));
           await tap(tester, find.byKey(const ValueKey('scan-save')));
           await frames(tester, 16);
           expect(editor, findsNothing);
@@ -364,7 +363,6 @@ void runVisual(bool automatic) {
             draft.totals['calories'],
             closeTo(125.5 * food.calories / food.nutritionReferenceG, 1e-8),
           );
-          await tap(tester, find.byKey(const ValueKey('scan-confirm')));
           await tap(tester, find.byKey(const ValueKey('scan-save')));
           await frames(tester, 16);
           expect(editor, findsNothing);

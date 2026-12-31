@@ -38,6 +38,16 @@ const _standalonePieceIds = {
   'kuu_chicken_kebab_100g',
   'kuu_turkish_kebab_100g',
   'i17',
+  // Plain rice and fried eggplant are served beside meat and stew.
+  'kuu_rice_red_100g',
+  'kuu_rice_yellow_100g',
+  'kuu_rice_mung_100g',
+  'kuu_rice_brown_100g',
+  'kuu_rice_kurdish_oil_100g',
+  'kuu_rice_kurdish_no_oil_100g',
+  'kuu_rice_white_oil_100g',
+  'kuu_rice_white_no_oil_100g',
+  'kuu_fried_eggplant_100g',
 };
 const _filled = {
   'bread-bakery',
@@ -66,7 +76,8 @@ const _dishContents = {
     'nuts-seeds',
     'dried-fruit',
   },
-  'regional-soups': {'meat-poultry', 'fish-seafood', 'vegetables', 'legumes'},
+  // Meat, fish and vegetables beside a stew are separate foods on the table.
+  'regional-soups': {'legumes'},
   'regional-meals': {
     'rice-grains',
     'meat-poultry',
@@ -113,6 +124,14 @@ bool scanFoodsOverlap(List<FoodItem> foods) {
         ),
   );
 }
+
+final _referenceSuffix = RegExp(
+  r'\s*\(\s*(?:100|١٠٠)\s*(?:g|ml|غرام|غم|غ|مل|گرام|گ)\s*\)\s*$',
+);
+
+/// "Red Rice (100g)" names a catalog reference, not the amount on the plate.
+String scanFoodName(FoodItem f, String lang) =>
+    f.getLocalizedName(lang).replaceFirst(_referenceSuffix, '');
 
 bool validScanFood(FoodItem f) =>
     f.isTrilingual &&
@@ -209,6 +228,58 @@ class ScanMealDraft {
     return true;
   }
 
+  /// Foods seen in the photo that the total does not include. The parts of a
+  /// whole dish are left out, because its calories already cover them.
+  List<ScanObservation> uncounted(Map<String, FoodItem> foods) {
+    final counted = {for (final p in items) p.food.canonicalKey};
+    final names = <String>{};
+    return [
+      for (final seen in observations)
+        if (_isUncounted(seen, foods[seen.catalogId], counted) &&
+            names.add(seen.name.trim().toLowerCase()))
+          seen,
+    ];
+  }
+
+  bool _isUncounted(ScanObservation seen, FoodItem? food, Set<String> counted) {
+    if (visualKind == 'prepared' && (items.isEmpty || seen.catalogId == null)) {
+      return false;
+    }
+    if (food == null) return true;
+    return !counted.contains(food.canonicalKey) &&
+        (items.isEmpty ||
+            !scanFoodsOverlap([for (final p in items) p.food, food]));
+  }
+
+  /// The user removed or replaced this food, so it is not offered again.
+  void forget(FoodItem food) =>
+      observations.removeWhere((seen) => seen.catalogId == food.id);
+
+  bool get canShare =>
+      items.isNotEmpty &&
+      items.every((p) => p.estimate != null && p.amount != null);
+
+  /// Half a plate, or two servings, measured from the original estimate.
+  bool share(double ratio) {
+    if (!canShare) return false;
+    final before = [for (final p in items) p.amount];
+    for (final p in items) {
+      p.amount = p.estimate!.amount * ratio;
+    }
+    if (valid) {
+      confirmed = false;
+      return true;
+    }
+    for (final (i, p) in items.indexed) {
+      p.amount = before[i];
+    }
+    return false;
+  }
+
+  bool isShare(double ratio) =>
+      canShare &&
+      items.every((p) => (p.amount! - p.estimate!.amount * ratio).abs() < .01);
+
   /// One prepared food left on its own is a whole dish again.
   void settleMode() {
     if (mode == 'components' &&
@@ -302,9 +373,6 @@ class ScanMealDraft {
       }
       proposed.add(item);
     }
-    final incomplete =
-        preview['partial'] == true ||
-        (mode == 'components' && choices.length > proposed.length);
     items.addAll(proposed);
     final original = mode;
     settleMode();
@@ -313,7 +381,9 @@ class ScanMealDraft {
       mode = original;
       return;
     }
-    partial = incomplete;
+    partial =
+        preview['partial'] == true ||
+        (visualKind == 'separate' && uncounted(foods).isNotEmpty);
   }
 
   factory ScanMealDraft.fromScan(
@@ -350,6 +420,7 @@ class ScanMealDraft {
               for (final key in ['en', 'ar', 'ku'])
                 if (labels[key] is String) key: labels[key],
               if (row['catalogId'] is String) 'catalogId': row['catalogId'],
+              'supported': row['confidence'] == 'supported',
             });
           }
         }

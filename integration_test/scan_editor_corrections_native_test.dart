@@ -162,7 +162,6 @@ void main() {
       await binding.takeScreenshot(
         '${Platform.operatingSystem}_scanner-corrected-components-ku',
       );
-      await press(tester, 'scan-confirm');
       // Deliberately pending save: repeated taps cannot submit a second batch.
       await tester.tap(find.byKey(const ValueKey('scan-save')));
       await tester.pump();
