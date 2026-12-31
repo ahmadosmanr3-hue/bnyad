@@ -339,19 +339,12 @@ void runVisual(bool automatic) {
           if (entry.$3.isNotEmpty) {
             await tap(tester, find.byKey(const ValueKey('scan-candidate-0')));
           } else {
-            final observation = find.byKey(
-              const ValueKey('scan-observation-0'),
-            );
-            await tap(
-              tester,
-              find.descendant(
-                of: observation,
-                matching: find.byType(IconButton),
-              ),
-            );
+            await tap(tester, find.byKey(const ValueKey('scan-observation-0')));
           }
           final id = entry.$3.isNotEmpty ? entry.$3 : entry.$4;
-          await tap(tester, find.byKey(ValueKey('scan-food-$id')));
+          // A food the scan already matched goes straight to its amount.
+          final match = find.byKey(ValueKey('scan-food-$id'));
+          if (match.evaluate().isNotEmpty) await tap(tester, match);
           final weight = find.byKey(const ValueKey('portion-weight'));
           await tester.ensureVisible(weight);
           await tester.enterText(weight, '١٢٥٫٥');
